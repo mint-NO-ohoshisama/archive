@@ -3,164 +3,1478 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f2ec">
+  <meta name="theme-color" content="#f7f3eb">
   <title>アーカイブサイト</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
   <style>
-    :root {
-      color-scheme: light;
-      --paper: #f4f2ec;
-      --ink: #252722;
-      --muted: #74766f;
-      --rule: #d8d6ce;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .page {
-      width: min(100% - 64px, 1440px);
-      margin: 0 auto;
-      padding: 54px 0 72px;
-    }
-
-    header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    h1 {
-      margin: 0;
-      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
-      font-size: clamp(2rem, 4vw, 3.5rem);
-      font-weight: 500;
-      letter-spacing: .08em;
-      line-height: 1.2;
-    }
-
-    .question {
-      min-width: min(32vw, 300px);
-      padding-bottom: 3px;
-    }
-
-    .question-label {
-      display: block;
-      margin-bottom: 10px;
-      color: var(--muted);
-      font-size: .75rem;
-      letter-spacing: .08em;
-    }
-
-    .question-space {
-      height: 1px;
-      background: var(--rule);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
-      gap: 48px 24px;
-      padding-top: 34px;
-    }
-
-    figure { min-width: 0; margin: 0; }
-
-    figure img {
-      display: block;
-      width: 100%;
-      height: auto;
-      background: #e8e6df;
-    }
-
-    figcaption {
-      padding-top: 13px;
-      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
-      font-size: 1rem;
-      letter-spacing: .04em;
-    }
-
-    .photo-name { margin: 0 0 10px; }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-      font-size: .75rem;
-      letter-spacing: 0;
-    }
-
-    .tags li {
-      padding: 5px 8px;
-      border: 1px solid var(--rule);
-      color: var(--muted);
-    }
-
-    @media (max-width: 760px) {
-      .page { width: min(100% - 36px, 560px); padding: 32px 0 48px; }
-      header { display: block; padding-bottom: 20px; }
-      .question { min-width: 0; margin-top: 24px; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; padding-top: 22px; }
-      figcaption { padding-top: 9px; font-size: .9rem; }
-    }
-
-    @media (max-width: 480px) {
-      .grid { grid-template-columns: 1fr; gap: 28px; }
-    }
+    :root { color-scheme:light; --paper:#f7f3eb; --surface:#fffdf8; --ink:#40352d; --muted:#81766b; --line:#e1d8cb; --accent:#a95d4e; --accent-deep:#8f5145; --matcha:#788a78; --brown:#695649; --apricot:#f0e1d4; --gutter:clamp(16px,4vw,64px); }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; background-color:var(--paper); color:var(--ink); font-family:"Yu Gothic UI","Hiragino Maru Gothic ProN","Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; }
+    main { width:min(100%,1680px); margin:0 auto; padding:var(--gutter); }
+    h1 { margin:0 0 clamp(30px,5vw,64px); padding-bottom:18px; border-bottom:1px solid var(--line); font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:clamp(32px,6vw,64px); line-height:1.1; font-weight:500; letter-spacing:.035em; }
+    h2 { font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-weight:500; }
+    .intro { display:grid; grid-template-columns:minmax(130px,.32fr) 1fr; gap:18px; max-width:1100px; margin:calc(clamp(30px,5vw,64px) * -1) 0 clamp(38px,6vw,76px); padding:22px 0 26px; border-bottom:1px solid var(--line); }
+    .intro-label { color:var(--accent); font-size:12px; letter-spacing:.12em; }
+    .intro p { max-width:820px; margin:0; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:clamp(18px,2.4vw,28px); line-height:1.7; }
+    .site-about { max-width:1100px; margin:-48px 0 34px; border-bottom:1px solid var(--line); }
+    .site-about summary { display:flex; align-items:center; gap:9px; padding:12px 2px; cursor:pointer; list-style:none; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; }
+    .site-about summary::-webkit-details-marker { display:none; }
+    .site-about summary::before { content:"▶"; color:var(--accent); font-size:12px; }
+    .site-about[open] summary::before { content:"▼"; }
+    .site-about summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .site-about-list { display:grid; grid-template-columns:minmax(130px,.32fr) 1fr; gap:0 18px; margin:0; padding:0 0 14px; }
+    .site-about-list dt,.site-about-list dd { margin:0; padding:8px 2px; border-top:1px solid var(--line); line-height:1.7; overflow-wrap:anywhere; }
+    .site-about-list dt { color:var(--muted); font-size:13px; }
+    .site-about-list .site-about-emphasis { padding:10px; border:1px solid rgba(169,93,78,.68); }
+    @media (max-width:600px) { .site-about { margin-top:-20px; } .site-about-list { grid-template-columns:1fr; } .site-about-list dt { padding-bottom:0; border-top:1px solid var(--line); } .site-about-list dd { padding-top:3px; border-top:0; } .site-about-list dt.site-about-emphasis { padding-bottom:7px; border:1px solid var(--accent); border-bottom:0; } .site-about-list dd.site-about-emphasis { padding-top:3px; border:1px solid var(--accent); border-top:0; } }
+    #classifications { display:grid; gap:0; max-width:1000px; margin:0 0 30px; border-top:1px solid var(--line); }
+    .classification-item { border-bottom:1px solid var(--line); }
+    .classification-item summary { display:flex; align-items:center; gap:9px; padding:12px 2px; cursor:pointer; list-style:none; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; }
+    .classification-item summary::-webkit-details-marker { display:none; }
+    .classification-item summary::before { content:"▶"; color:var(--accent); font-size:12px; }
+    .classification-item[open] summary::before { content:"▼"; }
+    .classification-item summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .classification-item p { margin:0; padding:0 8px 14px 23px; color:var(--muted); line-height:1.7; }
+    .tabs { display:flex; gap:8px; margin:0 0 28px; border-bottom:1px solid var(--line); }
+    .tab { padding:11px 16px; border:0; border-bottom:3px solid transparent; background:transparent; color:var(--muted); font:inherit; letter-spacing:.035em; cursor:pointer; transition:color .18s ease,border-color .18s ease; }
+    .tab:hover { color:var(--accent); }
+    .tab[aria-selected="true"] { border-bottom-color:var(--accent); color:var(--accent-deep); }
+    .tab:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #tab-count:not([aria-selected="true"]) { color:var(--accent-deep); font-weight:600; }
+    #tab-count:not([aria-selected="true"]):hover { color:var(--accent); }
+    #tab-choose { position:relative; margin-left:12px; }
+    #tab-choose::before { position:absolute; top:20%; bottom:20%; left:-13px; border-left:1px solid var(--line); content:""; pointer-events:none; }
+    .count-chart-scroll { max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
+    .count-chart { min-width:1080px; padding:8px 0 18px; }
+    .count-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 22px; padding:0; list-style:none; }
+    .count-legend li { display:flex; align-items:center; gap:7px; font-size:13px; }
+    .legend-swatch { width:14px; height:14px; flex:none; }
+    .count-area-0 { --bar:#b97868; }
+    .count-area-1 { --bar:#80927f; }
+    .count-area-2 { --bar:#887466; }
+    .legend-swatch { background:var(--bar); }
+    #count-category-groups { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; align-items:start; }
+    .count-vertical-layout { display:grid; grid-template-columns:24px minmax(0,1fr); gap:6px; align-items:start; }
+    .count-scale { display:flex; height:180px; flex-direction:column; justify-content:space-between; margin-top:20px; color:var(--muted); font-size:10px; text-align:right; }
+    .count-column-cluster { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); height:240px; border-bottom:1px solid var(--line); background-image:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent 45px); background-position:left 20px; background-size:100% 180px; background-repeat:no-repeat; }
+    .count-category-group { min-width:0; margin:0; padding-top:8px; border-top:1px solid var(--line); }
+    .count-category-heading { min-height:2.6em; margin:0 0 8px; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:15px; font-weight:500; }
+    .count-column { display:grid; grid-template-rows:20px 180px 40px; justify-items:center; min-width:0; }
+    .count-column-track { display:flex; width:100%; height:180px; align-items:flex-end; justify-content:center; }
+    .count-column-track .bar-fill { width:min(54%,36px); min-height:0; }
+    .count-column .bar-value { align-self:center; font-variant-numeric:tabular-nums; }
+    .count-column .bar-label { align-self:start; color:var(--muted); font-size:10px; text-align:center; overflow-wrap:anywhere; }
+    .bar-label,.bar-value { font-size:12px; }
+    .bar-fill { width:0; height:100%; min-width:0; background:var(--bar); }
+    .count-table { width:100%; margin:10px 0 34px; border-collapse:collapse; table-layout:fixed; font-size:12px; }
+    .count-table th,.count-table td { padding:8px 5px; border-bottom:1px solid var(--line); text-align:center; overflow-wrap:anywhere; }
+    .count-table th:first-child,.count-table td:first-child { text-align:left; }
+    .count-denominator { display:block; color:var(--muted); font-size:10px; font-weight:400; }
+    .grid-controls { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:0 0 16px; font-size:12px; }
+    .grid-controls select { max-width:100%; padding:7px 28px 7px 9px; border:1px solid var(--line); border-radius:0; background:var(--paper); color:var(--ink); font:inherit; }
+    .filters { display:grid; gap:10px; margin:0 0 24px; }
+    .filter-group { display:grid; grid-template-columns:58px minmax(0,1fr); gap:8px 12px; align-items:start; }
+    .filter-heading { padding-top:6px; font-size:12px; }
+    .filter-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+    .filter-button { padding:5px 9px; border:1px solid var(--line); border-radius:3px; background:var(--surface); color:var(--ink); font:inherit; font-size:12px; cursor:pointer; transition:background-color .15s ease,border-color .15s ease,color .15s ease; }
+    .filter-button:hover:not([aria-pressed="true"]) { border-color:var(--matcha); background:#eef0e8; }
+    .filter-button[aria-pressed="true"],.filter-button[aria-pressed="true"]:hover { border-color:var(--accent-deep); background:var(--accent-deep); color:#fff; }
+    .filter-button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .filter-count { margin:2px 0 0 70px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+    .search-row { display:grid; grid-template-columns:58px minmax(0,1fr); gap:8px 12px; align-items:center; }
+    .search-row label { font-size:12px; }
+    .search-row input { width:min(100%,560px); padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--surface); color:var(--ink); font:inherit; }
+    .search-row input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .search-mark { background:#e9d59a; color:var(--ink); }
+    .no-result-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .no-result-tag { padding:4px 7px; border:1px solid var(--line); border-radius:3px; background:#faf6ef; color:var(--muted); font-size:11px; }
+    .map-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:12px; font-size:12px; }
+    .map-tools select,.map-tools button { max-width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--surface); color:var(--ink); font:inherit; }
+    .map-tools button { cursor:pointer; transition:background-color .18s ease,border-color .18s ease; }
+    .map-tools button:hover { border-color:var(--accent); background:var(--apricot); }
+    .map-help { margin:0 0 10px; color:var(--muted); font-size:12px; }
+    .map-legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 0 10px; padding:0; list-style:none; }
+    .map-legend li { display:flex; align-items:center; gap:6px; font-size:11px; }
+    .map-legend-swatch { width:12px; height:12px; border-radius:50%; }
+    #map { width:100%; height:min(72dvh,760px); min-height:460px; background:#eee8dd; }
+    .map-credit { margin:6px 0 0; color:var(--muted); font-size:10px; }
+    .map-credit a { color:inherit; }
+    .choice-question { margin:0 0 20px; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:clamp(20px,3vw,30px); font-weight:500; }
+    .choice-options { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; padding:0; list-style:none; }
+    .choice-options button,.choice-back,.choice-next,.choice-restart { padding:10px 14px; border:1px solid var(--line); border-radius:4px; background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; transition:background-color .18s ease,border-color .18s ease,color .18s ease; }
+    .choice-options button:hover,.choice-back:hover,.choice-next:hover,.choice-restart:hover { border-color:var(--matcha); background:#eef0e8; }
+    .choice-options button[aria-pressed="true"] { border-color:var(--accent-deep); background:var(--accent-deep); color:white; }
+    .choice-place-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 22px; }
+    .choice-place-card { display:flex; min-width:0; flex-direction:column; align-items:stretch; padding:8px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); text-align:left; font:inherit; cursor:pointer; transition:border-color .18s ease,background-color .18s ease; }
+    .choice-place-card:hover { border-color:var(--matcha); background:#f3f2e9; }
+    .choice-place-card[aria-pressed="true"] { border:2px solid var(--accent); padding:7px; }
+    .choice-place-card img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:3px; background:#eee5d9; }
+    .choice-place-title { margin:8px 0 0; font-size:15px; }
+    .choice-place-name { margin:3px 0 0; color:var(--muted); font-size:11px; }
+    .choice-social-display { margin:22px 0; font-size:clamp(24px,5vw,42px); line-height:1.5; }
+    .choice-nav { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+    .choice-photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(140px,42vw),1fr)); gap:12px; margin:16px 0 0; padding:0; list-style:none; }
+    .choice-photo-grid figure { min-width:0; }
+    .choice-photo-grid .photo img { width:100%; aspect-ratio:4/3; object-fit:cover; }
+    .choice-photo-grid figcaption { margin-top:6px; padding-top:5px; font-size:11px; }
+    .choice-section { margin:26px 0 0; padding-top:16px; border-top:1px solid var(--line); }
+    .cycle-visual { display:grid; place-items:center; width:min(100%,620px); margin:16px auto 0; }
+    .cycle-visual svg { display:block; width:100%; height:auto; overflow:visible; }
+    .cycle-arrow { fill:none; stroke:#a99a88; stroke-width:2; stroke-linecap:round; }
+    .cycle-node { stroke:#b7a58e; stroke-width:1.5; }
+    .cycle-node-label { fill:#493c32; font:500 15px "Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif; text-anchor:middle; dominant-baseline:middle; }
+    .cycle-center { fill:#fffaf1; stroke:#c9b9a4; stroke-width:1.5; }
+    .cycle-center-label { fill:#594537; font:500 18px "Yu Mincho","Hiragino Mincho ProN",Georgia,serif; text-anchor:middle; dominant-baseline:middle; }
+    .cycle-node-group { transform-box:fill-box; transform-origin:center; animation:cycle-node-in .45s ease both; }
+    .cycle-node-group:hover { transform:scale(1.045); }
+    @keyframes cycle-node-in { from { opacity:0; transform:scale(.82); } to { opacity:1; transform:scale(1); } }
+    .choice-section h3 { margin:0 0 10px; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:16px; font-weight:500; }
+    .choice-section p { margin:7px 0; line-height:1.7; overflow-wrap:anywhere; }
+    .choice-selected-trash { display:inline-block; padding:6px 9px; border:2px solid var(--accent); color:var(--accent); }
+    .journey-history { display:grid; gap:5px; margin:10px 0 18px; padding-left:22px; }
+    .journey-history li { padding:3px 0; overflow-wrap:anywhere; line-height:1.6; }
+    .journey-matrix { width:100%; margin:12px 0 16px; border-collapse:collapse; table-layout:fixed; font-size:12px; }
+    .journey-matrix th,.journey-matrix td { padding:7px 4px; border:1px solid var(--line); text-align:center; overflow-wrap:anywhere; }
+    .journey-matrix th:first-child { width:20%; }
+    .journey-unseen { max-width:100%; padding:4px; border:1px solid var(--line); border-radius:3px; background:var(--surface); color:var(--ink); font:inherit; font-size:10px; line-height:1.35; cursor:pointer; }
+    .journey-clear { padding:8px 12px; border:1px solid var(--line); border-radius:4px; background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; }
+    .journey-unseen:hover,.journey-clear:hover { border-color:var(--matcha); background:#eef0e8; }
+    .archive { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,4vw,64px) clamp(12px,2vw,28px); margin:0; padding:0; list-style:none; }
+    .archive-group { min-width:0; border-top:1px solid var(--line); padding-top:12px; }
+    .archive-group-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 12px; margin:0 0 12px; font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif; font-size:16px; font-weight:500; }
+    .archive-group-place,.archive-group-count { color:var(--matcha); font-size:11px; font-weight:400; }
+    .group-carousel-shell { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; }
+    .group-carousel-shell.group-no-navigation { grid-template-columns:minmax(0,1fr); }
+    .group-arrow { width:32px; height:38px; border:1px solid var(--line); border-radius:4px; background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; transition:background-color .18s ease,border-color .18s ease,color .18s ease; }
+    .group-arrow:hover { border-color:var(--accent); background:var(--apricot); color:var(--accent-deep); }
+    .group-arrow:focus-visible,.group-dot:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .group-carousel { display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:12px; min-width:0; overflow-x:auto; padding:0 1px 8px; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+    .group-page { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; min-width:0; scroll-snap-align:start; }
+    .group-slide { min-width:0; }
+    .group-slide .photo { cursor:zoom-in; }
+    .group-slide .photo img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
+    .group-slide figcaption { margin-top:7px; padding-top:6px; }
+    .group-position { display:flex; justify-content:center; gap:6px; margin:7px 0 0; }
+    .group-dot { padding:0 2px; border:0; background:transparent; color:var(--muted); font:inherit; font-size:12px; line-height:1.4; cursor:pointer; }
+    .group-dot[aria-current="true"] { color:var(--accent); }
+    figure { margin:0; min-width:0; }
+    .photo { display:block; width:100%; padding:0; border:0; border-radius:4px; background:#eee5d9; cursor:zoom-in; overflow:hidden; }
+    .photo img { display:block; width:100%; height:auto; transition:transform .4s ease; }
+    .photo:hover img,.photo:focus-visible img { transform:scale(1.025); }
+    .photo:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    figcaption { display:grid; gap:3px; margin-top:10px; padding-top:9px; border-top:1px solid var(--line); line-height:1.5; }
+    .card-name { margin:0; font-size:13px; }
+    .card-category { margin:0; color:var(--muted); font-size:11px; }
+    .number { color:var(--accent); font-size:11px; font-variant-numeric:tabular-nums; padding-top:2px; }
+    .name { display:grid; grid-template-columns:auto 1fr; gap:12px; margin:0; }
+    .name dt { color:var(--muted); }
+    .name dd { margin:0; }
+    dialog { width:min(96vw,1400px); max-width:none; max-height:94dvh; padding:0; border:0; border-radius:7px; background:#382f28; overflow:hidden; }
+    dialog::backdrop { background:rgb(48 39 32 / .82); }
+    .viewer { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,.46fr); align-items:center; max-height:94dvh; overflow:auto; background:#382f28; color:#fffaf2; }
+    .viewer img { display:block; width:100%; max-height:88dvh; object-fit:contain; }
+    .viewer-info { align-self:stretch; max-height:94dvh; padding:clamp(18px,3vw,36px); overflow:auto; }
+    .viewer-info dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 14px; margin:0; }
+    .viewer-info dt { color:#c5c3bc; font-size:11px; }
+    .viewer-info dd { min-width:0; margin:0; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    #observation-dialog { width:min(92vw,820px); max-height:88dvh; padding:clamp(18px,4vw,38px); border:1px solid var(--line); border-radius:18px; background:var(--paper); color:var(--ink); overflow:auto; }
+    #observation-dialog::backdrop { background:rgb(48 39 32 / .7); backdrop-filter:blur(3px); }
+    .observation-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 20px; }
+    .observation-dialog-heading h2 { margin:0; }
+    .observation-dialog-close { width:38px; height:38px; flex:none; border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--ink); font:inherit; font-size:22px; line-height:1; cursor:pointer; }
+    .observation-dialog-close:hover { border-color:var(--accent); background:var(--apricot); }
+    .observation-dialog-close:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .observation-bubbles { display:grid; grid-template-columns:minmax(0,1fr); gap:13px; }
+    .observation-bubble { position:relative; width:fit-content; max-width:min(82%,680px); margin:var(--bubble-gap,0px) auto 0; padding:12px 17px; border:1px solid rgba(169,93,78,.28); border-radius:22px 22px 22px 8px; background:#fffaf2; box-shadow:0 5px 14px rgba(76,57,43,.08); line-height:1.7; text-align:center; overflow-wrap:anywhere; opacity:0; animation:observation-bubble-rise .58s cubic-bezier(.2,.78,.28,1.12) both; animation-delay:var(--bubble-delay,0ms); }
+    .thought-bubble { border-color:rgba(120,138,120,.55); border-radius:26px; background:#eef1e8; box-shadow:0 4px 12px rgba(76,57,43,.1); }
+    @keyframes observation-bubble-rise { 0% { opacity:0; transform:translateY(24px) scale(.82) rotate(var(--bubble-tilt,0deg)); } 68% { opacity:1; transform:translateY(-5px) scale(1.025) rotate(var(--bubble-tilt,0deg)); } 100% { opacity:1; transform:translateY(0) scale(1) rotate(var(--bubble-tilt,0deg)); } }
+    @media (prefers-reduced-motion:reduce) { .observation-bubble { opacity:1; animation:none; } }
+    .close { position:absolute; z-index:2; top:12px; right:12px; width:42px; height:42px; border:1px solid rgb(255 255 255 / .6); border-radius:50%; background:rgb(0 0 0 / .55); color:white; font-size:24px; cursor:pointer; }
+    @media (max-width:700px) { .viewer { grid-template-columns:1fr; grid-template-rows:auto auto; } .viewer img { max-height:55dvh; } .viewer-info { max-height:36dvh; padding:18px; } }
+    @media (max-width:600px) { .intro { grid-template-columns:1fr; gap:9px; } .archive { grid-template-columns:1fr; gap:28px; } .group-page { display:contents; } .group-slide { scroll-snap-align:start; } .choice-place-cards { grid-template-columns:1fr; } }
+    @media (max-width:600px) { .cycle-node-label { font-size:14px; } .cycle-center-label { font-size:16px; } }
+    @media (prefers-reduced-motion:reduce) { .cycle-node-group { animation:none; } }
+    @media (max-width:600px) { .filter-group,.search-row { grid-template-columns:48px minmax(0,1fr); gap:6px; } .filter-count { margin-left:54px; } #map { height:65dvh; min-height:420px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
-  <main class="page">
-    <header>
-      <h1>アーカイブサイト</h1>
-      <div class="question" aria-label="いま気になっていること">
-        <span class="question-label">いま気になっていること</span>
-        <div class="question-space" aria-hidden="true"></div>
+  <main>
+    <h1>アーカイブサイト</h1>
+    <section class="intro" aria-labelledby="question-label">
+      <span class="intro-label" id="question-label">問い</span>
+      <p>食べ歩きによって、商品・人・地域の間にどのようなサイクルが生まれているのか。</p>
+    </section>
+    <details class="site-about">
+      <summary>このサイトについて</summary>
+      <dl class="site-about-list">
+        <dt>問い</dt><dd>食べ歩きによって、商品・人・地域の間にどのようなサイクルが生まれているのか。</dd>
+        <dt>撮影した日</dt><dd>2026/12/07</dd>
+        <dt>場所</dt><dd>河原町（四条河原町周辺）、錦市場、清水坂（清水寺付近）</dd>
+        <dt>資料</dt><dd>写真29件と、5分間の人数カウント（3か所、各1回）</dd>
+        <dt>分類のしかた</dt><dd>サイクルの段階（誘う・買う・食べる・広げる・残る）と、場所の様子。商品の種類や食べ方は、タグで分けた。</dd>
+        <dt>集め方</dt><dd>1か所ずつ歩いて、気になったお店や看板を撮った。人数は、選んだ場所の周辺に立って5分間数えた。</dd>
+        <dt class="site-about-emphasis">限界</dt><dd class="site-about-emphasis">人数カウントは、1か所1回、5分間だけなので、傾向が見えた程度。売上は見ていない。写真のメモにある店の紹介は、調べた情報（2次資料）を含む。</dd>
+        <dt class="site-about-emphasis">集められなかったもの</dt><dd class="site-about-emphasis">清水坂のゴミ箱と食べ歩きのルールの表示。錦市場と清水坂の飲み物の写真（飲み物は河原町のGong chaだけ）。</dd>
+        <dt>出典（2次資料）</dt><dd>https://www.kiyomizukyoami.com/　https://www.kyoto-nishiki.or.jp/　https://ja.kyoto.travel/</dd>
+      </dl>
+    </details>
+    <section><h2>分類について</h2><dl id="classifications"></dl></section>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tab-count" type="button" role="tab" aria-selected="false" aria-controls="panel-count" tabindex="-1">人数カウント</button>
+      <button class="tab" id="tab-map" type="button" role="tab" aria-selected="false" aria-controls="panel-map" tabindex="-1">地図</button>
+      <button class="tab" id="tab-grid" type="button" role="tab" aria-selected="true" aria-controls="panel-grid">グリッド</button>
+      <button class="tab" id="tab-choose" type="button" role="tab" aria-selected="false" aria-controls="panel-choose" tabindex="-1">選んでみる</button>
+    </div>
+    <section class="filters" id="record-filters">
+      <div class="search-row"><label for="keyword-search">キーワード</label><input id="keyword-search" type="search" autocomplete="off"></div>
+      <p id="no-results-message" hidden>見つかりませんでした</p>
+      <div class="filter-group" id="no-results-tags-wrap" hidden><span class="filter-heading">タグ</span><div class="no-result-tags" id="no-results-tags"></div></div>
+      <div class="filter-group"><span class="filter-heading">分類</span><div class="filter-buttons" id="category-filters"></div></div>
+      <div class="filter-group"><span class="filter-heading">場所</span><div class="filter-buttons" id="place-filters"></div></div>
+      <div class="filter-group"><span class="filter-heading">タグ</span><div class="filter-buttons" id="tag-filters"></div></div>
+      <p class="filter-count" id="filter-count"></p>
+    </section>
+    <section id="panel-grid" role="tabpanel" aria-labelledby="tab-grid">
+      <ol class="archive" id="archive"></ol>
+    </section>
+    <section id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+      <div class="map-tools"><label for="map-photo-select">写真</label><select id="map-photo-select"><option value="">写真を選んでください</option></select><button id="export-memo" type="button">memo.md を書き出す</button></div>
+      <p class="map-help">写真を選んで地図をクリックすると場所が入る</p>
+      <ul class="map-legend" id="map-legend"></ul>
+      <div id="map" aria-label="写真の場所"></div>
+      <p class="map-credit"><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> · Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></p>
+    </section>
+    <section id="panel-count" role="tabpanel" aria-labelledby="tab-count" hidden>
+      <section id="condition-section"><h2>条件</h2><p id="condition"></p></section>
+      <div class="count-chart-scroll" tabindex="0">
+        <div class="count-chart">
+          <ul class="count-legend" id="count-legend"></ul>
+          <div id="count-category-groups"></div>
+        </div>
       </div>
-    </header>
-    <section class="grid" id="archive" aria-label="写真"></section>
+      <table class="count-table">
+        <thead><tr id="count-table-head"><th>項目</th></tr></thead>
+        <tbody id="count-table-body"></tbody>
+      </table>
+      <section><h2>見たこと</h2><div id="observations"></div></section>
+      <section><h2>考えたこと</h2><div id="thoughts"></div></section>
+    </section>
+    <section id="panel-choose" role="tabpanel" aria-labelledby="tab-choose" hidden>
+      <div id="choice-app"></div>
+    </section>
   </main>
-
+  <dialog id="viewer">
+    <div class="viewer"><button class="close" type="button" aria-label="×">×</button><img alt=""><div class="viewer-info"><dl id="viewer-details"></dl></div></div>
+  </dialog>
+  <dialog id="observation-dialog" aria-labelledby="observation-dialog-title">
+    <div class="observation-dialog-heading"><h2 id="observation-dialog-title"></h2><button class="observation-dialog-close" id="observation-dialog-close" type="button" aria-label="閉じる" autofocus>×</button></div>
+    <div class="observation-bubbles" id="observation-bubbles"></div>
+  </dialog>
   <script>
-    const photos = [
-      { file: "01.jpg", name: "(ここに言葉)", tags: [] },
-      { file: "02.jpg", name: "(ここに言葉)", tags: [] },
-      {
-        file: "03.jpg",
-        name: "紅茶のシフォン",
-        tags: [
-          { label: "いつ", value: "2026年" },
-          { label: "どこで", value: "イオンモール桂川内のカフェ" }
-        ]
-      },
-      { file: "04.jpg", name: "(ここに言葉)", tags: [] },
-      { file: "05.jpg", name: "(ここに言葉)", tags: [] }
+    const condition = "2026/12/07、1か所1回、5分間";
+    const locationNotes = [
+      { location: "河原町", observed: "冬だが気温は寒くなく、冷たい商品でも食べられていた。／家族連れは、映えよりも子どもが食べたいものや分け合えるものを重視していた。／ゴミを捨てる場所が少ない。他の店舗でゴミを回収してくれる場合もあった。／昼どきは、ごはん系が売れやすくなる印象。／立ち止まって写真を撮る人はいたけれど、立ち止まって食べたり飲んだりする人はいなかった。", thought: "気温が高ければ、冷たい商品でも売れる（清水のソフトクリームでも言えそう）。／袋詰めだとシェアしやすい。／食べ物よりも飲み物が売れているのか。Gong chaがチェーン店だから売れていたのか（売上までは見ていないので、まだ分からない）。／人が比較的少なかったため、歩きやすかったから？" },
+      { location: "錦市場", observed: "食べ歩き禁止だが、食べ歩きしやすそうな商品が多くあった。／禁止の表示は、日本語・英語・中国語で書かれていた。／アルコールと食べ歩きの禁止アナウンスが定期的に流れていたが、英語のアナウンスはなかった。／買ったお饅頭はそのまま手渡しで、どこで食べればいいかわからず、近くで立ち止まって食べた。／大きな店舗は、イートインがほとんど。／食べ歩きをしている人は、観光客らしい人が多めな印象。／ゴミ箱がほとんどなかった。", thought: "表示は3言語だが、アナウンスには英語がなかったので、禁止が伝わっていない人がいるのかもしれない。／ゴミは、店で回収してもらうか、持ち帰るのか。" },
+      { location: "清水坂", observed: "イートインが多め。／食べ歩きをしている人は、そんなにいなかった。／一部の店舗は、自店のサイトで「清水寺の食べ歩きにおすすめ」と書いていた。／天候は、ほとんどわからないくらいの小雨。／ソフトクリームや飲み物を買っている人が多め。ドリンク系は、ペットボトルか、カフェスタイルのカップが多かった。／他の店舗と比べて、新しめのデザインの店舗のほうが、客が多い印象。／片手で食べられそうなもの（ソフトクリーム）を食べている人が多い印象。", thought: "坂が急で長いため、少しでも休もうと思って、イートインや立ち止まりで食べる人のほうが多いのか。／店は食べ歩きを売りにしているが、実際に歩きながら食べる人は少なかった。" }
     ];
-    const archive = document.querySelector("#archive");
+    if (condition) document.querySelector("#condition").textContent = condition;
+    else document.querySelector("#condition-section").hidden = true;
+    const renderLocationNotes = (containerId, field) => {
+      const container = document.querySelector(containerId);
+      locationNotes.forEach((location) => {
+        if (!location[field]) return;
+        const group = document.createElement("details");
+        const heading = document.createElement("summary");
+        heading.textContent = location.location;
+        group.append(heading);
+        location[field].split("／").forEach((note) => {
+          if (!note) return;
+          const line = document.createElement("p");
+          line.textContent = note;
+          group.append(line);
+        });
+        container.append(group);
+      });
+    };
+    renderLocationNotes("#observations", "observed");
+    renderLocationNotes("#thoughts", "thought");
+    const observationDialog = document.querySelector("#observation-dialog");
+    const observationDialogTitle = document.querySelector("#observation-dialog-title");
+    const observationBubbles = document.querySelector("#observation-bubbles");
+    const openNoteBubbles = (event, bubbleKind) => {
+      const heading = event.target.closest("summary");
+      if (!heading) return;
+      const group = heading.closest("details");
+      if (!group) return;
+      event.preventDefault();
+      observationDialogTitle.textContent = heading.textContent.trim();
+      observationBubbles.replaceChildren();
+      group.querySelectorAll("p").forEach((note, index) => {
+        const bubble = document.createElement("p");
+        bubble.className = "observation-bubble" + (bubbleKind === "thought" ? " thought-bubble" : "");
+        bubble.style.setProperty("--bubble-delay", (index * 140) + "ms");
+        bubble.style.setProperty("--bubble-gap", Math.floor(Math.random() * 12) + "px");
+        bubble.style.setProperty("--bubble-tilt", (Math.random() * 3 - 1.5).toFixed(1) + "deg");
+        bubble.textContent = note.textContent;
+        observationBubbles.append(bubble);
+      });
+      observationDialog.showModal();
+    };
+    document.querySelector("#observations").addEventListener("click", (event) => openNoteBubbles(event, "observation"));
+    document.querySelector("#thoughts").addEventListener("click", (event) => openNoteBubbles(event, "thought"));
+    document.querySelector("#observation-dialog-close").addEventListener("click", () => observationDialog.close());
+    observationDialog.addEventListener("click", (event) => {
+      if (event.target === observationDialog) observationDialog.close();
+    });
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+    const selectTab = (selectedIndex) => {
+      tabs.forEach((tab, index) => {
+        const selected = index === selectedIndex;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[index].hidden = !selected;
+      });
+      const selectedTab = tabs[selectedIndex];
+      document.querySelector("#record-filters").hidden = !["tab-grid", "tab-map"].includes(selectedTab.id);
+      if (selectedTab.id === "tab-map") initializeMap().then(() => requestAnimationFrame(() => mapInstance.resize())).catch(() => {});
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(index));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          const nextIndex = (index + direction + tabs.length) % tabs.length;
+          selectTab(nextIndex);
+          tabs[nextIndex].focus();
+        }
+      });
+    });
+    const categories = [{"name":"場所の様子","description":"食べ歩きが行われている通りや町の様子。商品や人がいる舞台になっているもの"},{"name":"① 誘う","description":"看板・店先・見た目などで、通りの人が気になる、立ち止まる状態になっているもの"},{"name":"② 買う","description":"値段・メニュー・ショーケース・券売機など、買うかどうかを決める手がかりになっているもの"},{"name":"③ 食べる","description":"歩く・立ち止まる・イートインなど、食べている場面のふるまいと、食べやすくする工夫"},{"name":"④ 広げる","description":"写真を撮る、買ったものと一緒に撮るなど、食べたことが外に伝わっていくもの"},{"name":"⑤ 残る","description":"ゴミ・ゴミ箱・注意書き・ルールなど、食べたあとに地域に残るもの、地域が決めたこと"}];
+    const categoryNumbers = ["①", "②", "③", "④", "⑤"];
+    categories.sort((a, b) => {
+      const rank = (category) => {
+        const number = categoryNumbers.findIndex((symbol) => category.name.startsWith(symbol));
+        return number < 0 ? categoryNumbers.length : number;
+      };
+      return rank(a) - rank(b);
+    });
+    const records = [{"file":"01.jpg","fields":{"名前":"四条河原町","いつ":"2026/12/07","どこで":"京都河原町駅前交差点","分類":"場所の様子","タグ":"#河原町","メモ":"四条河原町は市内随一の繁華街で、昼は買い物客でにぎわい、夜は木屋町や先斗町へと人の流れが移る。伝統と現代が交わる、京都らしいエリアである。5分間のカウント：歩きながら 4人／立ち止まって 0人／イートイン 8人／飲み物を持って歩く 8人 ","緯度":"35.003787","経度":"135.769318"}},{"file":"03.jpg","fields":{"名前":"四条河原町","いつ":"2026/12/07","どこで":"京都河原町駅前交差点","分類":"場所の様子","タグ":"#河原町","メモ":"人も車も行き交う人気のエリア。阪急線のため、大阪・宝塚方面や千里・嵐山方面からも観光客が来やすい場所となっている。","緯度":"35.003772","経度":"135.769305"}},{"file":"04.jpg","fields":{"名前":"Gong cha　店舗","いつ":"2026/12/07","どこで":"Gong cha 京都河原町蛸薬師店","分類":"① 誘う","タグ":"#河原町 #飲み物 #甘い #チェーン店","メモ":"ゴンチャは、2006年に台湾・高雄で誕生したグローバルティーカフェチェーン。茶葉や甘さ、氷の量、トッピングを好みに合わせて選べるカスタマイズ性と、季節限定商品を含む豊富なメニューが特徴的。私は絶対にタピオカがマスト。","緯度":"35.005755","経度":"135.769385"}},{"file":"05.jpg","fields":{"名前":"Gong cha　メニュー","いつ":"2026/12/07","どこで":"Gong cha 京都河原町蛸薬師店","分類":"② 買う","タグ":"#河原町 #飲み物 #甘い #チェーン店","メモ":"12月の新作はあまおう。店内からはあまおうの甘酸っぱく優しい香りが漂う。みんなあまおうが好き。","緯度":"35.005767","経度":"135.769344"}},{"file":"06.jpg","fields":{"名前":"Gong cha　ドリンク","いつ":"2026/12/07","どこで":"Gong cha 京都河原町蛸薬師店","分類":"③ 食べる","タグ":"#河原町 #飲み物 #甘い #チェーン店 #歩く","メモ":"新作の「あまおう 和紅茶」を注文。やっぱりタピオカはマストである。ストレートティーにイチゴジャムを入れたような甘さで美味しかった。ドリンクなので持ち運びしやすく、ストローだったので歩きながらでもちゃんと飲めた。帰ったらSNSに上げよう。","緯度":"35.005752","経度":"135.769347"}},{"file":"07.jpg","fields":{"名前":"大王チーズ10円パン＆Yoajung、シュークリーム専門店HeyChou　店舗","いつ":"2026/12/07","どこで":"大王チーズ10円パン 京都店","分類":"① 誘う","タグ":"#河原町 #甘い #韓国系 #片手","メモ":"韓国で話題になった10円パン専門店とフローズンヨーグルト専門店。隣にあるHeyChouは一口サイズのミニブリュレシュークリームのテイクアウト専門店である。","緯度":"35.007276","経度":"135.767092"}},{"file":"08.jpg","fields":{"名前":"大王チーズ10円パン　券売機","いつ":"2026/12/07","どこで":"大王チーズ10円パン 京都店","分類":"② 買う","タグ":"#河原町 #甘い #韓国系 #片手","メモ":"ここのお店では券売機でチケットを渡して注文する。チーズが大きく書かれており、店員に聞くとやはり一番人気のためだそうだ。","緯度":"35.007249","経度":"135.767129"}},{"file":"09.jpg","fields":{"名前":"大王チーズ10円パン　看板","いつ":"2026/12/07","どこで":"大王チーズ10円パン 京都店","分類":"① 誘う","タグ":"#河原町 #甘い #韓国系 #片手","メモ":"お店の看板。小さく影になっていてわかりづらいが、飛び出ているようになっていてかわいい。やっぱりチーズ推しらしい。","緯度":"35.007244","経度":"135.767144"}},{"file":"10.jpg","fields":{"名前":"大王チーズ10円パン　10円パン","いつ":"2026/12/07","どこで":"大王チーズ10円パン 京都店","分類":"③ 食べる","タグ":"#河原町 #甘い #韓国系 #片手","メモ":"選んだのはチーズ。食べすすめるとチーズがほどよく伸びて美味しかった。片手でも気軽に食べれて、ゴミもかさばらずに済んだ。","緯度":"35.007240","経度":"135.767120"}},{"file":"11.jpg","fields":{"名前":"ごちそう焼むすびおにまる　おむすび","いつ":"2026/12/07","どこで":"ごちそう焼むすびおにまる 京都三条河原町店","分類":"③ 食べる","タグ":"#河原町 #しょっぱい #片手 #イートイン","メモ":"韓国風うま辛佃煮むすび。しっかりした味付けで甘辛系の佃煮だった。食べ歩きもできる大きさだが、イートインスペースがあるため、そちらを利用するお客さんの方が多かった。","緯度":"35.008593","経度":"135.768833"}},{"file":"12.jpg","fields":{"名前":"ごちそう焼むすびおにまる　イートインスペース","いつ":"2026/12/07","どこで":"ごちそう焼むすびおにまる 京都三条河原町店","分類":"⑤ 残る","タグ":"#河原町 #しょっぱい #片手 #イートイン","メモ":"イートインスペースだとゴミ箱とお茶が無料でもらえる。売り場からイートインスペースは三階まであるので、なかなか見つけにくいが、お茶がセルフサービスなのは嬉しい。","緯度":"35.008584","経度":"135.768802"}},{"file":"13.jpg","fields":{"名前":"ごちそう焼むすびおにまる　店舗","いつ":"2026/12/07","どこで":"ごちそう焼むすびおにまる 京都三条河原町店","分類":"① 誘う","タグ":"#河原町 #しょっぱい #片手","メモ":"店頭にはずらりとおむすびが並んでいる。種類もたくさんあり、メニューもわかりやすく選びやすかった。店舗の場所が大通り沿いで横断歩道に近いため、お昼近くにはお客さんがたくさん来ていた。","緯度":"35.008611","経度":"135.768821"}},{"file":"14.jpg","fields":{"名前":"金のとりから　店舗","いつ":"2026/12/07","どこで":"金のとりから 新京極店","分類":"① 誘う","タグ":"#河原町 #しょっぱい #片手","メモ":"テイクアウトの唐揚げ店。とりから以外にもエビフライも売っていた。こじんまりとしているが、黄色が目を引く店舗だ。","緯度":"35.008369","経度":"135.767405"}},{"file":"15.jpg","fields":{"名前":"金のとりから　ゴミ箱","いつ":"2026/12/07","どこで":"金のとりから 新京極店","分類":"⑤ 残る","タグ":"#河原町 #しょっぱい #片手","メモ":"このお店では「絶対に他店舗のゴミを捨てないでください」と表示されていた。河原町は食べ歩きスポットでもあるが、見た範囲ではゴミ箱は少なかった。ゴミは持ち帰るか、元のお店で捨てるのが安心だ。","緯度":"35.008372","経度":"135.767395"}},{"file":"16.jpg","fields":{"名前":"京都錦市場商店街","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"場所の様子","タグ":"#錦市場","メモ":"錦市場は、天正年間に開設されたと伝わり、江戸時代には魚問屋「錦之店」として栄えた。現在は錦小路通の寺町から高倉まで約400メートルに130軒余りの店が並び、鮮魚や生鮮食品、加工食品、京料理の食材などを扱う「京の台所」として、地元の人々や遠方からの客に親しまれている。5分間のカウント：歩きながら 2人／立ち止まって 6人／イートイン 10人／飲み物を持って歩く 4人 ","緯度":"35.005036","経度":"135.766361"}},{"file":"17.jpg","fields":{"名前":"錦・幸福堂　店舗","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"① 誘う","タグ":"#錦市場 #甘い","メモ":"幸福堂は明治元年創業の和菓子店で、五条大橋のそばに本店を構える。五条大橋の擬宝珠をかたどった「ごじょうぎぼし最中」をはじめ、季節の風習にちなんだ菓子や、職人が手がける色とりどりの練り切りが楽しめる。","緯度":"35.005065","経度":"135.765451"}},{"file":"18.jpg","fields":{"名前":"錦・幸福堂　ショーケース","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"② 買う","タグ":"#錦市場 #甘い","メモ":"様々な種類のお饅頭や大福、ねりきりなどの様々な和菓子がショーケースに並ぶ。中には珍しい現代風の大福もあり、どれもおいしそうで目移りする。","緯度":"35.005077","経度":"135.765423"}},{"file":"19.jpg","fields":{"名前":"錦・幸福堂　こはる（お饅頭）","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"② 買う","タグ":"#錦市場 #甘い","メモ":"幸福堂の上用饅頭は、春に芽吹く草木を思わせる優しい色合いが特徴的である。しっとりした薄皮の中には、宇治抹茶を練り込んだ濃厚な抹茶餡が入り、金箔を添えたシンプルだが上品な仕上がりとなっている。","緯度":"35.005094","経度":"135.765452"}},{"file":"20.jpg","fields":{"名前":"京都錦市場商店街　注意書き","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"⑤ 残る","タグ":"#錦市場","メモ":"錦市場は食べ歩きが禁止されている。そのため市場内ではこのような張り紙をよく目にする。","緯度":"35.005003","経度":"135.765370"}},{"file":"21.jpg","fields":{"名前":"京都錦市場商店街　注意書き","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"⑤ 残る","タグ":"#錦市場 #歩く","メモ":"こちらも同様に食べ歩き防止の注意書きだ。しかし、この注意書きを書かれていても、食べ歩きをしていた人は数人いた。より分かりやすくした方がいいのか、宣伝のノイズになってしまうのかが悩ましい。 ","緯度":"35.005000","経度":"135.765340"}},{"file":"22.jpg","fields":{"名前":"川勝飯店","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"① 誘う","タグ":"#錦市場 #しょっぱい #片手 #イートイン","メモ":"2026年10月に京都・錦市場内のフードコート「錦灯籠小路」にオープンした中国料理店である。フードコートの為、奥に入っていくとイートインできるスペースが広がっていた。外装も目につきやすいようにインパクトのある看板だと思った。","緯度":"35.005082","経度":"135.765363"}},{"file":"23.jpg","fields":{"名前":"京都錦座　イートインスペース","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"③ 食べる","タグ":"#錦市場 #串 #イートイン","メモ":"京都錦座内のイートインスペース。プロジェクターでは歌舞伎が上映されており、観光客の多くは映像を撮影し、ここで食べていた。","緯度":"35.004926","経度":"135.765937"}},{"file":"24.jpg","fields":{"名前":"京都錦座　イートインスペース","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"① 誘う","タグ":"#錦市場 #串 #イートイン","メモ":"迫力ある装飾と桜の天井が特徴的で、伝統的な要素と現代的な要素を融合させた、歌舞伎をイメージした華やかなフードコート。","緯度":"35.004918","経度":"135.765923"}},{"file":"25.jpg","fields":{"名前":"京都錦座　看板","いつ":"2026/12/07","どこで":"京都錦市場商店街","分類":"① 誘う","タグ":"#錦市場 #串","メモ":"京都錦座の看板。一目で何が置かれているのかがわかりやすくなっており、狭い通路でも店を探しやすいと感じた。","緯度":"35.005005","経度":"135.765943"}},{"file":"27.jpg","fields":{"名前":"清水寺","いつ":"2026/12/07","どこで":"清水寺","分類":"④ 広げる","タグ":"#清水","メモ":"清水寺入り口。坂を最後まで上がると見えてきて、観光客の撮影スポットとしてもにぎわっている。この周辺のお店で買ったものと一緒に写真を撮る人もいた。","緯度":"34.995000","経度":"135.784216"}},{"file":"28.jpg","fields":{"名前":"清水寺　清水坂","いつ":"2026/12/07","どこで":"清水坂","分類":"場所の様子","タグ":"#清水","メモ":"このように店がたくさん連なっている。観光客で道は混雑していたが、店内はスムーズに入れた。5分間のカウント：歩きながら 8人／立ち止まって 20人／イートイン 15人／飲み物を持って歩く 5人","緯度":"34.996198","経度":"135.780758"}},{"file":"29.jpg","fields":{"名前":"梅山堂","いつ":"2026/12/07","どこで":"清水坂","分類":"③ 食べる","タグ":"#清水 #しょっぱい #串 #イートイン","メモ":"ゆばチーズを売っているお店。清水寺入り口に近い場所にあり、買った商品と清水寺を一緒に撮っている人がいた。食べ歩きをしている様子はあまり見られず、店内のイートインスペースを利用している人が多かった。","緯度":"34.995568","経度":"135.782899"}},{"file":"30.jpg","fields":{"名前":"清水京あみ　看板","いつ":"2026/12/07","どこで":"清水坂","分類":"② 買う","タグ":"#清水 #甘い #片手","メモ":"ソフトクリームや八つ橋しゅーなどを売っているカフェ。観光客でにぎわっており、列ができていた。八つ橋しゅーよりもソフトクリームを注文している客が多く、食べにくいシュークリームよりも片手で食べられるソフトクリームを注文しているのかと疑問に思った。","緯度":"34.995552","経度":"135.782013"}},{"file":"31.jpg","fields":{"名前":"清水京あみ　店舗","いつ":"2026/12/07","どこで":"清水坂","分類":"④ 広げる","タグ":"#清水 #甘い #立ち止まる #イートイン","メモ":"店内にはイートインスペースもあるが、満席だった。店の両側で立ち止まって食べている人が多かった。また、おしゃれで映える見た目であったため、写真を撮っている人がほとんどであった。","緯度":"34.995557","経度":"135.781997"}}];
+    const photoGroups = [{"name":"四条河原町（駅前交差点）","place":"河原町","files":["01.jpg","03.jpg"]},{"name":"Gong cha 京都河原町蛸薬師店","place":"河原町","files":["04.jpg","05.jpg","06.jpg"]},{"name":"大王チーズ10円パン 京都店","place":"河原町","files":["07.jpg","08.jpg","09.jpg","10.jpg"]},{"name":"ごちそう焼むすびおにまる 京都三条河原町店","place":"河原町","files":["11.jpg","12.jpg","13.jpg"]},{"name":"金のとりから 新京極店","place":"河原町","files":["14.jpg","15.jpg"]},{"name":"錦市場","place":"錦市場","files":["16.jpg"]},{"name":"錦市場の通りと注意書き","place":"錦市場","files":["20.jpg","21.jpg"]},{"name":"錦・幸福堂","place":"錦市場","files":["17.jpg","18.jpg","19.jpg"]},{"name":"川勝飯店","place":"錦市場","files":["22.jpg"]},{"name":"京都錦座","place":"錦市場","files":["23.jpg","24.jpg","25.jpg"]},{"name":"清水坂と清水寺","place":"清水坂","files":["26.jpg","27.jpg","28.jpg","32.jpg"]},{"name":"梅山堂","place":"清水坂","files":["29.jpg"]},{"name":"清水京あみ","place":"清水坂","files":["30.jpg","31.jpg"]}];
+    const coordinateStorageKey = "archive-site-photo-coordinates-v1";
+    const savedCoordinates = (() => {
+      try {
+        const stored = JSON.parse(localStorage.getItem(coordinateStorageKey) || "{}");
+        const valid = {};
+        records.forEach((record) => {
+          const coordinates = stored[record.file];
+          if (coordinates && Number.isFinite(Number(coordinates.latitude)) && Number.isFinite(Number(coordinates.longitude)) && Math.abs(Number(coordinates.latitude)) <= 90 && Math.abs(Number(coordinates.longitude)) <= 180) {
+            valid[record.file] = { latitude:Number(coordinates.latitude), longitude:Number(coordinates.longitude) };
+          }
+        });
+        return valid;
+      } catch { return {}; }
+    })();
+    records.forEach((record) => {
+      const browserCoordinates = savedCoordinates[record.file];
+      const memoLatitude = String(record.fields["緯度"] || "").trim();
+      const memoLongitude = String(record.fields["経度"] || "").trim();
+      const memoHasCoordinates = memoLatitude !== "" && memoLongitude !== "" && Number.isFinite(Number(memoLatitude)) && Number.isFinite(Number(memoLongitude)) && Math.abs(Number(memoLatitude)) <= 90 && Math.abs(Number(memoLongitude)) <= 180;
+      if (browserCoordinates) {
+        record.fields["緯度"] = browserCoordinates.latitude.toFixed(6);
+        record.fields["経度"] = browserCoordinates.longitude.toFixed(6);
+      } else if (memoHasCoordinates) {
+        savedCoordinates[record.file] = { latitude:Number(memoLatitude), longitude:Number(memoLongitude) };
+      }
+    });
+    const categoryColors = { "場所の様子":"#486a74", "① 誘う":"#b74f3c", "② 買う":"#bb7c16", "③ 食べる":"#43836f", "④ 広げる":"#5869a5", "⑤ 残る":"#835c8d" };
+    const populationCounts = [
+      { location:"河原町", where:"京都河原町駅前交差点", walking:4, stopping:0, eatIn:8, carryingDrink:8 },
+      { location:"錦市場", where:"京都錦市場商店街", walking:2, stopping:6, eatIn:10, carryingDrink:4 },
+      { location:"清水坂", where:"清水坂", walking:8, stopping:20, eatIn:15, carryingDrink:5 }
+    ];
+    const countMetrics = [
+      { key:"walking", label:"歩きながら食べ物を食べる" },
+      { key:"carryingDrink", label:"歩きながら飲み物を飲む" },
+      { key:"stopping", label:"立ち止まって" },
+      { key:"eatIn", label:"イートイン" }
+    ];
+    const countTotal = (counts) => countMetrics.reduce((sum, metric) => sum + counts[metric.key], 0);
+    const formatPercent = (value) => {
+      const rounded = Math.round(value * 10) / 10;
+      return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + "%";
+    };
+    const renderCountChart = () => {
+      const legend = document.querySelector("#count-legend");
+      const groups = document.querySelector("#count-category-groups");
+      const tableHead = document.querySelector("#count-table-head");
+      const tableBody = document.querySelector("#count-table-body");
+      const scaleMaximum = 100;
+      populationCounts.forEach((counts, index) => {
+        const legendItem = document.createElement("li");
+        const swatch = document.createElement("span");
+        swatch.className = "legend-swatch count-area-" + index;
+        legendItem.append(swatch, document.createTextNode(counts.location));
+        legend.append(legendItem);
 
-    archive.innerHTML = photos.map((photo, index) => `
-      <figure>
-        <img src="images/${photo.file}" alt="資料写真 ${String(index + 1).padStart(2, "0")}" loading="lazy">
-        <figcaption>
-          <p class="photo-name">${photo.name}</p>
-          ${photo.tags.length ? `<ul class="tags">${photo.tags.map(tag => `<li>${tag.label}: ${tag.value}</li>`).join("")}</ul>` : ""}
-        </figcaption>
-      </figure>
-    `).join("");
+        const placeHeading = document.createElement("th");
+        const denominator = document.createElement("span");
+        placeHeading.textContent = counts.location;
+        denominator.className = "count-denominator";
+        denominator.textContent = "母数 " + countTotal(counts) + "人";
+        placeHeading.append(denominator);
+        tableHead.append(placeHeading);
+      });
+      countMetrics.forEach((metric) => {
+        const group = document.createElement("section");
+        const heading = document.createElement("h3");
+        const chart = document.createElement("div");
+        const axisScale = document.createElement("div");
+        const columns = document.createElement("div");
+        group.className = "count-category-group";
+        heading.className = "count-category-heading";
+        heading.textContent = metric.label;
+        chart.className = "count-vertical-layout";
+        axisScale.className = "count-scale";
+        for (let index = 0; index <= 4; index += 1) {
+          const mark = document.createElement("span");
+          mark.textContent = String(scaleMaximum * (4 - index) / 4) + "%";
+          axisScale.append(mark);
+        }
+        columns.className = "count-column-cluster";
+        populationCounts.forEach((counts, index) => {
+          const column = document.createElement("div");
+          const track = document.createElement("div");
+          const fill = document.createElement("div");
+          const value = document.createElement("span");
+          const place = document.createElement("span");
+          column.className = "count-column";
+          track.className = "count-column-track";
+          track.setAttribute("role", "img");
+          const share = counts[metric.key] / countTotal(counts) * 100;
+          track.setAttribute("aria-label", metric.label + " " + counts.location + " " + formatPercent(share));
+          fill.className = "bar-fill count-area-" + index;
+          fill.style.height = (share / scaleMaximum * 100) + "%";
+          value.className = "bar-value";
+          value.textContent = formatPercent(share);
+          place.className = "bar-label";
+          place.textContent = counts.location;
+          track.append(fill);
+          column.append(value, track, place);
+          columns.append(column);
+        });
+        chart.append(axisScale, columns);
+        group.append(heading, chart);
+        groups.append(group);
+
+        const tableRow = document.createElement("tr");
+        const metricName = document.createElement("th");
+        metricName.textContent = metric.label;
+        tableRow.append(metricName);
+        populationCounts.forEach((counts) => {
+          const cell = document.createElement("td");
+          cell.textContent = formatPercent(counts[metric.key] / countTotal(counts) * 100);
+          tableRow.append(cell);
+        });
+        tableBody.append(tableRow);
+      });
+    };
+    renderCountChart();
+    const chooseFlowData = {"placePhotos":{"河原町":"01.jpg","錦市場":"16.jpg","清水坂":"27.jpg"},"photoObservation":"店のそばで、写真を撮る人が多かった。","photoQuestion":"食べる前に写真を撮る？","photoOptions":["撮る","撮らない"],"photoByLocation":{"河原町":{"資料から言えること":"Gong chaでドリンクを買って、帰ったらSNSに上げようと思った。","使う資料":"06.jpg"},"錦市場":{"資料から言えること":"錦座のイートインスペースでは、観光客の多くが歌舞伎の映像を撮影し、ここで食べていた。","使う資料":"23.jpg"},"清水坂":{"資料から言えること":"買ったものと一緒に、清水寺を撮る人がいた。京あみは、おしゃれで映える見た目で、写真を撮っている人がほとんどだった。","使う資料":"27.jpg、29.jpg、31.jpg"}},"snsQuestion":"SNSに上げる？","snsOptions":["上げる","上げない"],"snsDisplay":{"上げる":"他の人にも知らせる","上げない":"自分だけのお気に入りにしよう"},"socialSummary":{"上げるを選んだとき":"写真が他の人に伝わると、それを見た人が、その店や場所を知る。① 誘うに戻って、サイクルがつながる。SNSの投稿は、実際には確認していない。","上げないを選んだとき":"写真は、自分だけの思い出やお気に入りになる。この選択では、サイクルは、ここで外に広がらない。"},"results":{"河原町×歩きながら":{"資料から言えること":"5分間で、歩きながら食べる人は4人、飲み物を持って歩く人は8人。Gong chaのドリンクは、ストローで歩きながら飲めた。","ここから考えたこと":"飲み物は持ち運びしやすいので、食べ物よりも、歩きながらに向いているのかもしれない。"},"河原町×立ち止まって":{"資料から言えること":"5分間で、立ち止まって食べる人は0人だった。","ここから考えたこと":"なぜ0人だったのか。イートインやゴミ箱の有無と関係があるのか。"},"河原町×イートイン":{"資料から言えること":"5分間で、イートインは8人。おにまるは、イートインを使うお客さんのほうが多く、イートインならゴミ箱とお茶が使える。","ここから考えたこと":"イートインを選ぶと、ゴミの問題も一緒に解決できているのかもしれない。"},"錦市場×歩きながら":{"資料から言えること":"5分間で、歩きながら食べる人は2人。食べ歩き禁止の表示は日本語・英語・中国語で、アナウンスは英語がなかった。禁止でも、食べ歩きをしていた人はいた。","ここから考えたこと":"表示は3言語だが、アナウンスには英語がなかったので、禁止が伝わっていない人がいるのかもしれない。"},"錦市場×立ち止まって":{"資料から言えること":"5分間で、立ち止まって食べる人は6人。買ったお饅頭はそのまま手渡しで、どこで食べればいいかわからず、近くで立ち止まって食べた。","ここから考えたこと":"食べる場所の案内が、足りないのかもしれない。"},"錦市場×イートイン":{"資料から言えること":"5分間で、イートインは10人。大きな店舗は、イートインがほとんど。錦座では、観光客が歌舞伎の映像を撮影しながら食べていた。","ここから考えたこと":"禁止されている場所では、店がイートインを用意することで、食べる場所を作っているのかもしれない。"},"清水坂×歩きながら":{"資料から言えること":"5分間で、歩きながら食べる人は8人。一部の店舗は、自店のサイトで「清水寺の食べ歩きにおすすめ」と書いていた。","ここから考えたこと":"店は食べ歩きを売りにしているが、実際に歩きながら食べる人は少なかった。"},"清水坂×立ち止まって":{"資料から言えること":"5分間で、立ち止まって食べる人は20人。京あみでは、店の両側で立ち止まって食べている人が多かった。","ここから考えたこと":"坂が急で長いため、少しでも休もうと思って、立ち止まって食べる人が多いのか。"},"清水坂×イートイン":{"資料から言えること":"5分間で、イートインは15人。梅山堂では、店内のイートインスペースを利用している人が多かった。京あみのイートインは、満席だった。","ここから考えたこと":"坂が急で長いため、少しでも休もうと思って、イートインを利用する人が多いのか。また、ゴミもそこで捨てれるためだろうか。"}},"trash":{"河原町":{"資料から言えること":"ゴミを捨てる場所が少ない。金のとりからは、他店舗のゴミを捨てないよう表示していた。他の店舗でゴミを回収してくれる場合もあった。","ここから考えたこと":"ゴミは、持ち帰るか、買った店に戻すのが安心。"},"錦市場":{"資料から言えること":"ゴミ箱がほとんどなかった。","ここから考えたこと":"ゴミは、店で回収してもらうか、持ち帰るのか。"},"清水坂":{"資料から言えること":"","ここから考えたこと":""}},"summaries":{"河原町":"持ち運びしやすい商品が、歩きながら飲む行動を生み出しているのかもしれない。ゴミ箱が少ない地域では、ゴミは店に戻すか持ち帰ることになる。","錦市場":"食べ歩き禁止というルールの中で、人は立ち止まるかイートインで食べる。ゴミ箱が少ないので、ゴミは店か持ち帰りになる。それでも禁止が伝わりにくいと、歩く人が出る。","清水坂":"店は食べ歩きを売りにするが、坂が急で長いため、人は立ち止まるかイートインを選ぶのかもしれない。"}};
+    let maplibregl = null;
+    let mapInstance = null;
+    let mapLoadPromise = null;
+    let mapReady = false;
+    let visibleRecords = [];
+    let mapMarkers = [];
+    const mapPhotoSelect = document.querySelector("#map-photo-select");
+    const mapLegend = document.querySelector("#map-legend");
+    const renderMapLegend = () => categories.forEach(({ name }) => {
+      const item = document.createElement("li");
+      const swatch = document.createElement("span");
+      swatch.className = "map-legend-swatch";
+      swatch.style.backgroundColor = categoryColors[name] || "#555";
+      item.append(swatch, document.createTextNode(name));
+      mapLegend.append(item);
+    });
+    const saveCoordinates = () => {
+      try { localStorage.setItem(coordinateStorageKey, JSON.stringify(savedCoordinates)); }
+      catch (error) { console.error(error); }
+    };
+    const renderMapMarkers = (fitToPins = false) => {
+      if (!mapInstance || !mapReady) return;
+      mapMarkers.forEach((marker) => marker.remove());
+      mapMarkers = [];
+      const bounds = new maplibregl.LngLatBounds();
+      let pinCount = 0;
+      visibleRecords.forEach((record) => {
+        const coordinates = savedCoordinates[record.file];
+        if (!coordinates) return;
+        const popupContent = document.createElement("div");
+        const popupImage = document.createElement("img");
+        popupImage.src = "images/" + record.file;
+        popupImage.alt = record.fields["名前"] || "";
+        popupImage.style.display = "block";
+        popupImage.style.width = "190px";
+        popupImage.style.maxWidth = "60vw";
+        popupImage.style.height = "auto";
+        const popupName = document.createElement("p");
+        popupName.textContent = record.fields["名前"] || "";
+        popupName.style.margin = "6px 0 0";
+        popupContent.append(popupImage, popupName);
+        const popup = new maplibregl.Popup({ offset:25 }).setDOMContent(popupContent);
+        const marker = new maplibregl.Marker({ color:categoryColors[record.fields["分類"]] || "#555" })
+          .setLngLat([coordinates.longitude, coordinates.latitude])
+          .setPopup(popup)
+          .addTo(mapInstance);
+        mapMarkers.push(marker);
+        bounds.extend([coordinates.longitude, coordinates.latitude]);
+        pinCount++;
+      });
+      if (fitToPins && pinCount) {
+        if (pinCount === 1) mapInstance.jumpTo({ center:bounds.getCenter(), zoom:16 });
+        else mapInstance.fitBounds(bounds, { padding:48, maxZoom:16 });
+      }
+    };
+    const renderMap = (filteredRecords) => {
+      visibleRecords = filteredRecords;
+      const previousSelection = mapPhotoSelect.value;
+      mapPhotoSelect.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "写真を選んでください";
+      mapPhotoSelect.append(placeholder);
+      filteredRecords.forEach((record) => {
+        const option = document.createElement("option");
+        option.value = record.file;
+        option.textContent = record.file + "　" + (record.fields["名前"] || "");
+        mapPhotoSelect.append(option);
+      });
+      mapPhotoSelect.value = filteredRecords.some((record) => record.file === previousSelection) ? previousSelection : "";
+      renderMapMarkers();
+    };
+    const choiceApp = document.querySelector("#choice-app");
+    const placePhotoFiles = chooseFlowData.placePhotos;
+    const choiceTags = { "河原町":"#河原町", "錦市場":"#錦市場", "清水坂":"#清水", "甘いもの":"#甘い", "しょっぱいもの":"#しょっぱい", "飲み物":"#飲み物", "歩きながら":"#歩く", "立ち止まって":"#立ち止まる", "イートイン":"#イートイン" };
+    const choiceAnswers = { location:"", product:"", photo:"", sns:"", behavior:"", trash:"" };
+    const journeyHistoryKey = "archive-site-journey-history-v1";
+    const journeyPlaces = ["河原町","錦市場","清水坂"];
+    const journeyBehaviors = ["歩きながら","立ち止まって","イートイン"];
+    let choicePresetBehavior = "";
+    const journeyIsValid = (journey) => journey && journeyPlaces.includes(journey.location) && ["甘いもの","しょっぱいもの","飲み物"].includes(journey.product) && ["撮る","撮らない"].includes(journey.photo) && (journey.photo === "撮る" ? ["上げる","上げない"].includes(journey.sns) : journey.sns === "") && journeyBehaviors.includes(journey.behavior) && ["近くのゴミ箱を探す","店に戻す・店で捨てる","持ち帰る"].includes(journey.trash);
+    const journeyIdentity = (journey) => JSON.stringify([journey.location,journey.product,journey.photo,journey.sns,journey.behavior,journey.trash]);
+    const journeyLine = (journey) => [journey.location,journey.product,...(journey.photo === "撮る" ? ["写真",journey.sns] : []),journey.behavior,journey.trash].join(" → ");
+    const makeCycleDiagram = () => {
+      const labels = [choiceAnswers.location,choiceAnswers.product];
+      if (choiceAnswers.photo === "撮る") labels.push("写真",choiceAnswers.sns);
+      labels.push(choiceAnswers.behavior,choiceAnswers.trash);
+      const size = 620, center = size / 2, orbit = 205, nodeRadius = 59;
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns,"svg");
+      svg.setAttribute("viewBox",`0 0 ${size} ${size}`);
+      svg.setAttribute("role","img");
+      svg.setAttribute("aria-label","食べ歩きの循環：" + labels.join(" → "));
+      const defs = document.createElementNS(ns,"defs");
+      const marker = document.createElementNS(ns,"marker");
+      marker.setAttribute("id","cycle-arrowhead");
+      marker.setAttribute("viewBox","0 0 10 10");
+      marker.setAttribute("refX","8"); marker.setAttribute("refY","5");
+      marker.setAttribute("markerWidth","6"); marker.setAttribute("markerHeight","6");
+      marker.setAttribute("orient","auto-start-reverse");
+      const arrowHead = document.createElementNS(ns,"path");
+      arrowHead.setAttribute("d","M 0 0 L 10 5 L 0 10 z");
+      arrowHead.setAttribute("fill","#a99a88"); marker.append(arrowHead); defs.append(marker); svg.append(defs);
+      const points = labels.map((_,index) => {
+        const angle = (-90 + index * 360 / labels.length) * Math.PI / 180;
+        return { angle, x:center + Math.cos(angle) * orbit, y:center + Math.sin(angle) * orbit };
+      });
+      points.forEach((point,index) => {
+        const next = points[(index + 1) % points.length];
+        let delta = next.angle - point.angle;
+        if (delta <= 0) delta += Math.PI * 2;
+        const middle = point.angle + delta / 2;
+        const arrowRadius = 270;
+        const halfArc = Math.min(delta * .28, .29);
+        const startAngle = middle - halfArc;
+        const endAngle = middle + halfArc;
+        const startX = center + Math.cos(startAngle) * arrowRadius;
+        const startY = center + Math.sin(startAngle) * arrowRadius;
+        const endX = center + Math.cos(endAngle) * arrowRadius;
+        const endY = center + Math.sin(endAngle) * arrowRadius;
+        const path = document.createElementNS(ns,"path");
+        path.setAttribute("class","cycle-arrow");
+        path.setAttribute("d",`M ${startX} ${startY} A ${arrowRadius} ${arrowRadius} 0 0 1 ${endX} ${endY}`);
+        path.setAttribute("marker-end","url(#cycle-arrowhead)"); svg.append(path);
+      });
+      const centerCircle = document.createElementNS(ns,"circle");
+      centerCircle.setAttribute("class","cycle-center"); centerCircle.setAttribute("cx",center); centerCircle.setAttribute("cy",center); centerCircle.setAttribute("r","70"); svg.append(centerCircle);
+      const centerLabel = document.createElementNS(ns,"text");
+      centerLabel.setAttribute("class","cycle-center-label"); centerLabel.setAttribute("x",center); centerLabel.setAttribute("y",center); centerLabel.textContent="食べ歩きの循環"; svg.append(centerLabel);
+      const fills = ["#f4e8d6","#f5dfd8","#e5eadf","#eee6f0","#f4edcf","#e8e5dc"];
+      labels.forEach((label,index) => {
+        const point = points[index];
+        const group = document.createElementNS(ns,"g");
+        group.setAttribute("class","cycle-node-group");
+        group.style.animationDelay = `${index * 90}ms`;
+        const circle = document.createElementNS(ns,"circle");
+        circle.setAttribute("class","cycle-node"); circle.setAttribute("cx",point.x); circle.setAttribute("cy",point.y); circle.setAttribute("r",nodeRadius); circle.setAttribute("fill",fills[index % fills.length]); group.append(circle);
+        const text = document.createElementNS(ns,"text");
+        text.setAttribute("class","cycle-node-label"); text.setAttribute("x",point.x); text.setAttribute("y",point.y);
+        const chars = Array.from(label); const lines = [];
+        for (let offset=0; offset<chars.length; offset+=6) lines.push(chars.slice(offset,offset+6).join(""));
+        lines.forEach((line,lineIndex) => {
+          const span = document.createElementNS(ns,"tspan"); span.setAttribute("x",point.x); span.setAttribute("dy",lineIndex===0 ? `${-(lines.length-1)*.55}em` : "1.1em"); span.textContent=line; text.append(span);
+        });
+        group.append(text); svg.append(group);
+      });
+      const wrapper = document.createElement("div"); wrapper.className="cycle-visual"; wrapper.append(svg); return wrapper;
+    };
+    const loadJourneyHistory = () => {
+      try {
+        const stored = JSON.parse(localStorage.getItem(journeyHistoryKey) || "[]");
+        if (!Array.isArray(stored)) return [];
+        const unique = [];
+        const identities = new Set();
+        stored.forEach((item) => {
+          if (!journeyIsValid(item)) return;
+          const journey = { location:item.location, product:item.product, photo:item.photo, sns:item.sns, behavior:item.behavior, trash:item.trash };
+          const identity = journeyIdentity(journey);
+          if (identities.has(identity)) return;
+          identities.add(identity);
+          unique.push(journey);
+        });
+        return unique.slice(0,10);
+      } catch { return []; }
+    };
+    let journeyHistory = loadJourneyHistory();
+    const saveJourneyHistory = () => {
+      try { localStorage.setItem(journeyHistoryKey, JSON.stringify(journeyHistory)); }
+      catch { /* 保存に失敗しても画面内の操作を続ける */ }
+    };
+    const rememberJourney = () => {
+      const journey = { location:choiceAnswers.location, product:choiceAnswers.product, photo:choiceAnswers.photo, sns:choiceAnswers.photo === "撮る" ? choiceAnswers.sns : "", behavior:choiceAnswers.behavior, trash:choiceAnswers.trash };
+      if (!journeyIsValid(journey)) return;
+      const identity = journeyIdentity(journey);
+      journeyHistory = journeyHistory.filter((item) => journeyIdentity(item) !== identity);
+      journeyHistory.unshift(journey);
+      while (journeyHistory.length > 10) {
+        const pairCounts = new Map();
+        journeyHistory.forEach((item) => {
+          const pair = item.location + "×" + item.behavior;
+          pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1);
+        });
+        let removeAt = -1;
+        for (let index = journeyHistory.length - 1; index >= 0; index--) {
+          const item = journeyHistory[index];
+          if (pairCounts.get(item.location + "×" + item.behavior) > 1) { removeAt = index; break; }
+        }
+        journeyHistory.splice(removeAt < 0 ? journeyHistory.length - 1 : removeAt, 1);
+      }
+      saveJourneyHistory();
+    };
+    let choiceScreen = "location";
+    const choiceScreens = {
+      location:{ question:"今日はどこへ食べ歩きしよう？", options:["河原町","錦市場","清水坂"] },
+      product:{ question:"何を食べる？", options:["甘いもの","しょっぱいもの","飲み物"] },
+      photo:{ question:chooseFlowData.photoQuestion, options:chooseFlowData.photoOptions },
+      sns:{ question:chooseFlowData.snsQuestion, options:chooseFlowData.snsOptions },
+      behavior:{ question:"どこで食べる？", options:["歩きながら","立ち止まって","イートイン"] },
+      trash:{ question:"ゴミはどうする？", options:["近くのゴミ箱を探す","店に戻す・店で捨てる","持ち帰る"] }
+    };
+    const recordsWithTags = (...tags) => records.filter((record) => {
+      const recordTags = new Set(String(record.fields["タグ"] || "").split(/\s+/).filter(Boolean));
+      return tags.every((tag) => recordTags.has(tag));
+    });
+    const makeChoicePhotoList = (photoRecords) => {
+      const list = document.createElement("ul");
+      list.className = "choice-photo-grid";
+      photoRecords.forEach((record) => {
+        const item = document.createElement("li");
+        const figure = document.createElement("figure");
+        const button = document.createElement("button");
+        const image = document.createElement("img");
+        const caption = document.createElement("figcaption");
+        button.className = "photo";
+        button.type = "button";
+        button.dataset.file = record.file;
+        button.setAttribute("aria-label", record.fields["名前"] || record.file);
+        image.src = "images/" + record.file;
+        image.alt = "";
+        image.loading = "lazy";
+        caption.textContent = record.fields["名前"] || "";
+        button.append(image);
+        figure.append(button, caption);
+        item.append(figure);
+        list.append(item);
+      });
+      return list;
+    };
+    const appendChoiceText = (parent, text, className = "") => {
+      const paragraph = document.createElement("p");
+      if (className) paragraph.className = className;
+      paragraph.textContent = text;
+      parent.append(paragraph);
+      return paragraph;
+    };
+    const appendChoiceSection = (title, contents) => {
+      const section = document.createElement("section");
+      const heading = document.createElement("h3");
+      section.className = "choice-section";
+      heading.textContent = title;
+      section.append(heading, contents);
+      choiceApp.append(section);
+      return section;
+    };
+    const appendChoiceBack = (destination) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice-back";
+      button.textContent = "もどる";
+      button.addEventListener("click", () => { choiceScreen = destination; renderChoice(); });
+      choiceApp.append(button);
+    };
+    const appendChoiceOptions = (screen, parent = choiceApp) => {
+      const options = document.createElement("div");
+      options.className = "choice-options";
+      choiceScreens[screen].options.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = option;
+        button.setAttribute("aria-pressed", String(choiceAnswers[screen] === option));
+        button.addEventListener("click", () => {
+          choiceAnswers[screen] = option;
+          if (screen === "photo") {
+            choiceAnswers.sns = "";
+            choiceAnswers.behavior = choicePresetBehavior;
+            choiceAnswers.trash = "";
+            if (option === "撮らない") { choiceScreen = "behavior"; renderChoice(); return; }
+          } else if (screen === "sns") {
+            choiceAnswers.behavior = choicePresetBehavior;
+            choiceAnswers.trash = "";
+          } else if (screen === "behavior") { choicePresetBehavior = ""; choiceAnswers.trash = ""; choiceScreen = "trash"; renderChoice(); return; }
+          else if (screen === "trash") { choiceScreen = "result"; renderChoice(); return; }
+          else if (screen === "product") {
+            choiceAnswers.photo = "";
+            choiceAnswers.sns = "";
+            choiceAnswers.behavior = choicePresetBehavior;
+            choiceAnswers.trash = "";
+          }
+          renderChoice();
+        });
+        options.append(button);
+      });
+      parent.append(options);
+      return options;
+    };
+    const renderJourneyMemory = (parent) => {
+      parent.replaceChildren();
+      const historySection = document.createElement("section");
+      const historyHeading = document.createElement("h3");
+      historySection.className = "choice-section";
+      historyHeading.textContent = "これまで見た道すじ";
+      historySection.append(historyHeading);
+      const historyList = document.createElement("ol");
+      historyList.className = "journey-history";
+      journeyHistory.slice(0,10).forEach((journey) => {
+        const item = document.createElement("li");
+        item.textContent = journeyLine(journey);
+        historyList.append(item);
+      });
+      historySection.append(historyList);
+      const visitedPairs = new Set(journeyHistory.map((journey) => journey.location + "×" + journey.behavior));
+      const visitedCount = visitedPairs.size;
+      const seenCount = document.createElement("p");
+      seenCount.textContent = "9通り中 " + visitedCount + "通り見ました";
+      historySection.append(seenCount);
+      const matrix = document.createElement("table");
+      matrix.className = "journey-matrix";
+      const head = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["場所", ...journeyBehaviors].forEach((label) => {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        headRow.append(cell);
+      });
+      head.append(headRow);
+      matrix.append(head);
+      const body = document.createElement("tbody");
+      journeyPlaces.forEach((place) => {
+        const row = document.createElement("tr");
+        const placeCell = document.createElement("th");
+        placeCell.scope = "row";
+        placeCell.textContent = place;
+        row.append(placeCell);
+        journeyBehaviors.forEach((behavior) => {
+          const cell = document.createElement("td");
+          if (visitedPairs.has(place + "×" + behavior)) cell.textContent = "✓";
+          else {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "journey-unseen";
+            button.textContent = "まだ見ていません";
+            button.setAttribute("aria-label", place + " × " + behavior + "：まだ見ていません");
+            button.addEventListener("click", () => {
+              choiceAnswers.location = place;
+              choiceAnswers.product = "";
+              choiceAnswers.photo = "";
+              choiceAnswers.sns = "";
+              choiceAnswers.behavior = behavior;
+              choiceAnswers.trash = "";
+              choicePresetBehavior = behavior;
+              choiceScreen = "product";
+              renderChoice();
+            });
+            cell.append(button);
+          }
+          row.append(cell);
+        });
+        body.append(row);
+      });
+      matrix.append(body);
+      historySection.append(matrix);
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "journey-clear";
+      clear.textContent = "記憶を消す";
+      clear.addEventListener("click", () => {
+        if (!window.confirm("記憶を消しますか？")) return;
+        journeyHistory = [];
+        try { localStorage.removeItem(journeyHistoryKey); } catch { /* 保存領域を使えない場合も表示を更新する */ }
+        renderJourneyMemory(parent);
+      });
+      historySection.append(clear);
+      parent.append(historySection);
+    };
+    const renderChoiceResult = () => {
+      rememberJourney();
+      choiceApp.append(makeCycleDiagram());
+      appendChoiceBack("trash");
+
+      const count = populationCounts.find((item) => item.location === choiceAnswers.location);
+      const countSection = document.createElement("section");
+      const countHeading = document.createElement("h3");
+      countSection.className = "choice-section";
+      countHeading.textContent = "5分間のカウント";
+      countSection.append(countHeading);
+      const countKey = { "歩きながら":"walking", "立ち止まって":"stopping", "イートイン":"eatIn" }[choiceAnswers.behavior];
+      if (!count || countKey === undefined || count[countKey] === undefined) appendChoiceText(countSection, "数えていません");
+      else {
+        appendChoiceText(countSection, choiceAnswers.behavior + "：" + count[countKey]);
+        if (choiceAnswers.product === "飲み物" && choiceAnswers.behavior === "歩きながら") appendChoiceText(countSection, "飲み物を持って歩く：" + count.carryingDrink);
+      }
+      choiceApp.append(countSection);
+
+      const locationTag = choiceTags[choiceAnswers.location];
+      const behaviorTag = choiceTags[choiceAnswers.behavior];
+      const matchingPhotos = recordsWithTags(locationTag, behaviorTag);
+      const photosSection = document.createElement("section");
+      photosSection.className = "choice-section";
+      const photosHeading = document.createElement("h3");
+      photosHeading.textContent = "この選択に当てはまる写真";
+      photosSection.append(photosHeading);
+      if (matchingPhotos.length) photosSection.append(makeChoicePhotoList(matchingPhotos));
+      else appendChoiceText(photosSection, "この組み合わせの写真は、ありません");
+      choiceApp.append(photosSection);
+
+      const result = chooseFlowData.results[choiceAnswers.location + "×" + choiceAnswers.behavior] || {};
+      const evidenceSection = document.createElement("section");
+      evidenceSection.className = "choice-section";
+      const evidenceText = result["資料から言えること"] || "";
+      const thoughtText = result["ここから考えたこと"] || "";
+      if (!evidenceText && !thoughtText) {
+        const evidenceHeading = document.createElement("h3");
+        evidenceHeading.textContent = "資料から言えること";
+        evidenceSection.append(evidenceHeading);
+        appendChoiceText(evidenceSection, "この組み合わせの資料は、まだ集められていません");
+      } else {
+        if (evidenceText) {
+          const evidenceHeading = document.createElement("h3");
+          evidenceHeading.textContent = "資料から言えること";
+          evidenceSection.append(evidenceHeading);
+          appendChoiceText(evidenceSection, evidenceText);
+        }
+        if (thoughtText) {
+          const thoughtHeading = document.createElement("h3");
+          thoughtHeading.textContent = "ここから考えたこと";
+          evidenceSection.append(thoughtHeading);
+          appendChoiceText(evidenceSection, thoughtText);
+        }
+      }
+      choiceApp.append(evidenceSection);
+
+      const trash = chooseFlowData.trash[choiceAnswers.location] || {};
+      const trashSection = document.createElement("section");
+      trashSection.className = "choice-section";
+      const trashHeading = document.createElement("h3");
+      trashHeading.textContent = "ゴミ";
+      trashSection.append(trashHeading);
+      appendChoiceText(trashSection, choiceAnswers.trash, "choice-selected-trash");
+      const trashFact = trash["資料から言えること"] || "";
+      const trashThought = trash["ここから考えたこと"] || "";
+      if (trashFact) appendChoiceText(trashSection, trashFact);
+      if (trashThought) appendChoiceText(trashSection, trashThought);
+      if (!trashFact && !trashThought) appendChoiceText(trashSection, "まだ集められていません");
+      const trashPhotos = recordsWithTags(locationTag).filter((record) => record.fields["分類"] === "⑤ 残る");
+      if (trashPhotos.length) trashSection.append(makeChoicePhotoList(trashPhotos));
+      choiceApp.append(trashSection);
+
+      const cycleSection = document.createElement("section");
+      cycleSection.className = "choice-section";
+      const cycleHeading = document.createElement("h3");
+      cycleHeading.textContent = "サイクル完了";
+      cycleSection.append(cycleHeading);
+      if (chooseFlowData.summaries[choiceAnswers.location]) appendChoiceText(cycleSection, chooseFlowData.summaries[choiceAnswers.location]);
+      choiceApp.append(cycleSection);
+      if (choiceAnswers.sns) {
+        const snsKey = choiceAnswers.sns === "上げる" ? "上げるを選んだとき" : "上げないを選んだとき";
+        const socialThought = chooseFlowData.socialSummary[snsKey];
+        if (socialThought) appendChoiceSection("ここから考えたこと", document.createTextNode(socialThought));
+      }
+      const journeyMemory = document.createElement("div");
+      renderJourneyMemory(journeyMemory);
+      choiceApp.append(journeyMemory);
+      const restart = document.createElement("button");
+      restart.type = "button";
+      restart.className = "choice-restart";
+      restart.textContent = "もう一度選ぶ";
+      restart.addEventListener("click", () => {
+        Object.keys(choiceAnswers).forEach((key) => { choiceAnswers[key] = ""; });
+        choicePresetBehavior = "";
+        choiceScreen = "location";
+        renderChoice();
+      });
+      choiceApp.append(restart);
+    };
+    const renderChoice = () => {
+      choiceApp.replaceChildren();
+      if (choiceScreen === "result") { renderChoiceResult(); return; }
+      const previous = { product:"location", photo:"product", sns:"photo", behavior:choiceAnswers.photo === "撮らない" ? "photo" : "sns", trash:"behavior" }[choiceScreen];
+      if (previous) appendChoiceBack(previous);
+      if (choiceScreen === "photo" && chooseFlowData.photoObservation) {
+        const observed = document.createElement("section");
+        const observedHeading = document.createElement("h3");
+        observed.className = "choice-section";
+        observedHeading.textContent = "見たこと";
+        observed.append(observedHeading);
+        appendChoiceText(observed, chooseFlowData.photoObservation);
+        choiceApp.append(observed);
+      }
+      const heading = document.createElement("h2");
+      heading.className = "choice-question";
+      heading.textContent = choiceScreens[choiceScreen].question;
+      choiceApp.append(heading);
+      if (choiceScreen === "location") {
+        const cards = document.createElement("div");
+        cards.className = "choice-place-cards";
+        choiceScreens.location.options.forEach((place) => {
+          const card = document.createElement("button");
+          const title = document.createElement("span");
+          const file = placePhotoFiles[place];
+          const record = records.find((item) => item.file === file);
+          card.type = "button";
+          card.className = "choice-place-card";
+          card.setAttribute("aria-pressed", String(choiceAnswers.location === place));
+          title.className = "choice-place-title";
+          title.textContent = place;
+          if (file && record) {
+            const image = document.createElement("img");
+            image.src = "images/" + file;
+            image.alt = "";
+            image.loading = "lazy";
+            image.addEventListener("error", () => card.replaceChildren(title), { once:true });
+            const photoName = document.createElement("span");
+            photoName.className = "choice-place-name";
+            photoName.textContent = record.fields["名前"] || "";
+            card.append(image, title, photoName);
+          } else card.append(title);
+          card.addEventListener("click", () => {
+            choiceAnswers.location = place;
+            choiceAnswers.product = "";
+            choiceAnswers.photo = "";
+            choiceAnswers.sns = "";
+            choicePresetBehavior = "";
+            choiceAnswers.behavior = "";
+            choiceAnswers.trash = "";
+            choiceScreen = "product";
+            renderChoice();
+          });
+          cards.append(card);
+        });
+        choiceApp.append(cards);
+        return;
+      }
+      appendChoiceOptions(choiceScreen);
+      if (choiceScreen === "product" && choiceAnswers.product) {
+        const matches = recordsWithTags(choiceTags[choiceAnswers.location], choiceTags[choiceAnswers.product]);
+        if (matches.length) choiceApp.append(makeChoicePhotoList(matches));
+        else appendChoiceText(choiceApp, "この場所の、この種類の資料は、集められていません");
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "choice-next";
+        next.textContent = "次へ";
+        next.addEventListener("click", () => { choiceScreen = "photo"; renderChoice(); });
+        choiceApp.append(next);
+      }
+      if (choiceScreen === "photo" && choiceAnswers.photo === "撮る") {
+        const notes = chooseFlowData.photoByLocation[choiceAnswers.location] || {};
+        const evidence = notes["資料から言えること"] || "";
+        if (evidence) {
+          const section = document.createElement("section");
+          const evidenceHeading = document.createElement("h3");
+          section.className = "choice-section";
+          evidenceHeading.textContent = "資料から言えること";
+          section.append(evidenceHeading);
+          appendChoiceText(section, evidence);
+          const files = String(notes["使う資料"] || "").split(/[、,]/).map((file) => file.trim()).filter(Boolean);
+          const photoRecords = files.map((file) => records.find((record) => record.file === file)).filter(Boolean);
+          if (photoRecords.length) section.append(makeChoicePhotoList(photoRecords));
+          choiceApp.append(section);
+        }
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "choice-next";
+        next.textContent = "つぎへ";
+        next.addEventListener("click", () => { choiceScreen = "sns"; renderChoice(); });
+        choiceApp.append(next);
+      }
+      if (choiceScreen === "sns" && choiceAnswers.sns) {
+        appendChoiceText(choiceApp, chooseFlowData.snsDisplay[choiceAnswers.sns] || "", "choice-social-display");
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "choice-next";
+        next.textContent = "つぎへ";
+        next.addEventListener("click", () => { choiceScreen = "behavior"; renderChoice(); });
+        choiceApp.append(next);
+      }
+    };
+    function initializeMap() {
+      if (mapInstance) {
+        requestAnimationFrame(() => mapInstance.resize());
+        return Promise.resolve();
+      }
+      if (mapLoadPromise) return mapLoadPromise;
+      mapLoadPromise = new Promise((resolve, reject) => {
+        if (window.maplibregl) { resolve(window.maplibregl); return; }
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js";
+        script.onload = () => resolve(window.maplibregl);
+        script.onerror = reject;
+        document.head.append(script);
+      }).then((library) => {
+        maplibregl = library;
+        mapInstance = new maplibregl.Map({
+          container:"map",
+          style:"https://tiles.openfreemap.org/styles/bright",
+          center:[135.7681,35.0085],
+          zoom:13.5,
+          attributionControl:{ compact:false }
+        });
+        mapInstance.addControl(new maplibregl.NavigationControl(), "top-right");
+        mapInstance.on("load", () => {
+          mapReady = true;
+          mapInstance.resize();
+          renderMapMarkers(true);
+        });
+        mapInstance.on("click", (event) => {
+          const file = mapPhotoSelect.value;
+          if (!file || !visibleRecords.some((record) => record.file === file)) return;
+          const coordinates = { latitude:event.lngLat.lat, longitude:event.lngLat.lng };
+          savedCoordinates[file] = coordinates;
+          const record = records.find((item) => item.file === file);
+          if (record) {
+            record.fields["緯度"] = coordinates.latitude.toFixed(6);
+            record.fields["経度"] = coordinates.longitude.toFixed(6);
+          }
+          saveCoordinates();
+          renderMapMarkers();
+        });
+        mapPhotoSelect.addEventListener("change", () => {
+          const coordinates = savedCoordinates[mapPhotoSelect.value];
+          if (coordinates) mapInstance.flyTo({ center:[coordinates.longitude, coordinates.latitude], zoom:16 });
+        });
+      }).catch((error) => {
+        mapLoadPromise = null;
+        console.error(error);
+        throw error;
+      });
+      return mapLoadPromise;
+    }
+    const writeMemo = () => {
+      const lines = ["# 資料アーカイブ メモ", "## 人数カウント", "- 条件：" + condition];
+      populationCounts.forEach((counts) => {
+        const notes = locationNotes.find((entry) => entry.location === counts.location) || {};
+        lines.push(
+          "### " + counts.location,
+          "- どこで：" + counts.where,
+          "- 歩きながら：" + counts.walking,
+          "- 立ち止まって：" + counts.stopping,
+          "- イートイン：" + counts.eatIn,
+          "- 飲み物を持って歩く：" + counts.carryingDrink
+        );
+        if (notes.observed) lines.push("- 見たこと：" + notes.observed);
+        if (notes.thought) lines.push("- 考えたこと：" + notes.thought);
+      });
+      lines.push("## 分類");
+      const exportCategories = [...categories.filter((category) => category.name === "場所の様子"), ...categories.filter((category) => category.name !== "場所の様子")];
+      exportCategories.forEach((category) => lines.push("- 分類名：" + category.name, "- どういうものか：" + category.description));
+      lines.push("## 写真の記録");
+      records.forEach((record) => {
+        lines.push("### " + record.file);
+        Object.entries(record.fields).forEach(([label, value]) => lines.push("- " + label + "：" + value));
+      });
+      const file = new Blob([lines.join("\n") + "\n"], { type:"text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      const download = document.createElement("a");
+      download.href = url;
+      download.download = "memo.md";
+      document.body.append(download);
+      download.click();
+      download.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    renderMapLegend();
+    document.querySelector("#export-memo").addEventListener("click", writeMemo);
+    const classificationList = document.querySelector("#classifications");
+    categories.forEach(({ name, description }) => {
+      const item = document.createElement("details");
+      const heading = document.createElement("summary");
+      const detail = document.createElement("p");
+      item.className = "classification-item";
+      heading.textContent = name;
+      detail.textContent = description;
+      item.append(heading, detail);
+      classificationList.append(item);
+    });
+    const archive = document.querySelector("#archive");
+    const categoryOrder = new Map(categories.map((category, index) => [category.name, index]));
+    let selectedPlace = "";
+    const selectedTags = new Set();
+    let selectedCategory = "";
+    const keywordSearch = document.querySelector("#keyword-search");
+    const searchableFields = ["名前", "メモ", "どこで", "タグ", "分類"];
+    const normalizeSearch = (value) => value.normalize("NFKC")
+      .replace(/[\u30A1-\u30F6]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0x60))
+      .toLocaleLowerCase("ja");
+    const graphemeSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("ja", { granularity:"grapheme" }) : null;
+    const normalizedWithMap = (source) => {
+      let normalized = "";
+      const sourceMap = [];
+      const segments = graphemeSegmenter
+        ? [...graphemeSegmenter.segment(source)].map(({ segment, index }) => ({ segment, index }))
+        : Array.from(source).map((segment, index, parts) => ({ segment, index:parts.slice(0, index).join("").length }));
+      segments.forEach(({ segment, index }) => {
+        const folded = normalizeSearch(segment);
+        normalized += folded;
+        for (let offset = 0; offset < folded.length; offset++) sourceMap.push({ start:index, end:index + segment.length });
+      });
+      return { normalized, sourceMap };
+    };
+    const appendHighlighted = (element, text, query) => {
+      const value = String(text ?? "");
+      const foldedQuery = normalizeSearch(query.trim());
+      if (!foldedQuery) { element.textContent = value; return; }
+      const { normalized, sourceMap } = normalizedWithMap(value);
+      let searchFrom = 0;
+      let sourceCursor = 0;
+      let matchAt = normalized.indexOf(foldedQuery, searchFrom);
+      while (matchAt !== -1) {
+        const start = sourceMap[matchAt]?.start;
+        const end = sourceMap[matchAt + foldedQuery.length - 1]?.end;
+        if (start === undefined || end === undefined) break;
+        if (start >= sourceCursor) {
+          element.append(document.createTextNode(value.slice(sourceCursor, start)));
+          const mark = document.createElement("mark");
+          mark.className = "search-mark";
+          mark.textContent = value.slice(start, end);
+          element.append(mark);
+          sourceCursor = end;
+        }
+        searchFrom = matchAt + foldedQuery.length;
+        matchAt = normalized.indexOf(foldedQuery, searchFrom);
+      }
+      element.append(document.createTextNode(value.slice(sourceCursor)));
+    };
+    const placeOptions = ["#錦市場", "#四条", "#清水"];
+    const specialPlaceTags = new Set(placeOptions);
+    const tagsIn = (record) => new Set(record.fields["タグ"].split(/\s+/).filter(Boolean));
+    const recordPlace = (record) => {
+      const tags = tagsIn(record);
+      const where = record.fields["どこで"];
+      if (tags.has("#錦市場") || where.includes("錦市場")) return "#錦市場";
+      if (tags.has("#清水") || where.includes("清水")) return "#清水";
+      if (tags.has("#四条") || tags.has("#河原町") || where.includes("四条") || where.includes("河原町") || where.includes("新京極") || where.includes("蛸薬師")) return "#四条";
+      return "";
+    };
+    const updateFilterButton = (button, pressed) => {
+      button.setAttribute("aria-pressed", String(pressed));
+      button.textContent = (pressed ? "✓ " : "") + button.dataset.filterLabel;
+    };
+    const syncFilterButtonStates = () => {
+      categoryFilters.querySelectorAll(".filter-button").forEach((button) => updateFilterButton(button, button.dataset.filterValue === selectedCategory));
+      placeFilters.querySelectorAll(".filter-button").forEach((button) => updateFilterButton(button, button.dataset.filterValue === selectedPlace));
+      tagFilters.querySelectorAll(".filter-button").forEach((button) => updateFilterButton(button, selectedTags.has(button.dataset.filterValue)));
+    };
+    const addFilterButton = (container, label, pressed, onClick, value) => {
+      const button = document.createElement("button");
+      button.className = "filter-button";
+      button.type = "button";
+      button.dataset.filterLabel = label;
+      button.dataset.filterValue = value;
+      updateFilterButton(button, pressed);
+      button.addEventListener("click", () => { onClick(); syncFilterButtonStates(); updateResults(); });
+      container.append(button);
+    };
+    const categoryFilters = document.querySelector("#category-filters");
+    const placeFilters = document.querySelector("#place-filters");
+    const tagFilters = document.querySelector("#tag-filters");
+    const availableTags = [...new Set(records.flatMap((record) => [...tagsIn(record)]))]
+      .filter((tag) => !specialPlaceTags.has(tag));
+    const renderFilterButtons = () => {
+      categoryFilters.replaceChildren();
+      addFilterButton(categoryFilters, "すべて", !selectedCategory, () => { selectedCategory = ""; }, "");
+      categories.forEach(({ name }) => addFilterButton(categoryFilters, name, selectedCategory === name, () => { selectedCategory = name; }, name));
+      placeFilters.replaceChildren();
+      addFilterButton(placeFilters, "すべて", !selectedPlace, () => { selectedPlace = ""; }, "");
+      placeOptions.forEach((place) => addFilterButton(placeFilters, place, selectedPlace === place, () => { selectedPlace = place; }, place));
+      tagFilters.replaceChildren();
+      availableTags.forEach((tag) => addFilterButton(tagFilters, tag, selectedTags.has(tag), () => {
+        if (selectedTags.has(tag)) selectedTags.delete(tag);
+        else selectedTags.add(tag);
+      }, tag));
+    };
+    const renderCards = (filteredRecords) => {
+      archive.replaceChildren();
+      const matchingByFile = new Map(filteredRecords.map((record) => [record.file, record]));
+      const usedFiles = new Set();
+      const displayGroups = photoGroups.map((group) => {
+        group.files.forEach((file) => usedFiles.add(file));
+        return group;
+      });
+      const placeNameFromRecord = (record) => {
+        const place = recordPlace(record);
+        if (place === "#河原町" || place === "#四条") return "河原町";
+        if (place === "#錦市場") return "錦市場";
+        if (place === "#清水") return "清水坂";
+        return "";
+      };
+      records.filter((record) => !usedFiles.has(record.file)).forEach((record) => {
+        displayGroups.push({ name:record.fields["名前"] || record.file, place:placeNameFromRecord(record), files:[record.file] });
+      });
+      displayGroups.forEach((group) => {
+        const groupRecords = group.files.map((file) => matchingByFile.get(file)).filter(Boolean);
+        if (!groupRecords.length) return;
+        const orderedRecords = [...groupRecords].sort((a, b) => {
+          const categoryDifference = (categoryOrder.get(a.fields["分類"]) ?? Infinity) - (categoryOrder.get(b.fields["分類"]) ?? Infinity);
+          if (categoryDifference) return categoryDifference;
+          const numberA = Number.parseInt(a.file, 10);
+          const numberB = Number.parseInt(b.file, 10);
+          return numberA - numberB || a.file.localeCompare(b.file, "ja", { numeric:true });
+        });
+        const item = document.createElement("li");
+        item.className = "archive-group";
+        const heading = document.createElement("h3");
+        const place = document.createElement("span");
+        const count = document.createElement("span");
+        const shell = document.createElement("div");
+        const rail = document.createElement("div");
+        const previous = document.createElement("button");
+        const next = document.createElement("button");
+        heading.className = "archive-group-heading";
+        appendHighlighted(heading, group.name, keywordSearch.value);
+        place.className = "archive-group-place";
+        place.textContent = group.place;
+        count.className = "archive-group-count";
+        count.textContent = groupRecords.length + "枚";
+        if (group.place) heading.append(place);
+        heading.append(count);
+        item.append(heading);
+        shell.className = "group-carousel-shell";
+        rail.className = "group-carousel";
+        rail.tabIndex = 0;
+        rail.setAttribute("aria-label", group.name);
+        previous.className = "group-arrow";
+        previous.type = "button";
+        previous.textContent = "←";
+        previous.setAttribute("aria-label", "前へ");
+        next.className = "group-arrow";
+        next.type = "button";
+        next.textContent = "→";
+        next.setAttribute("aria-label", "次へ");
+        const position = document.createElement("div");
+        position.className = "group-position";
+        position.setAttribute("aria-hidden", "true");
+        const slides = [];
+        const pages = [];
+        let page = null;
+        orderedRecords.forEach((record, index) => {
+          if (index % 3 === 0) {
+            page = document.createElement("div");
+            page.className = "group-page";
+            pages.push(page);
+            rail.append(page);
+          }
+          const figure = document.createElement("figure");
+          const button = document.createElement("button");
+          const image = document.createElement("img");
+          const caption = document.createElement("figcaption");
+          button.className = "photo";
+          button.type = "button";
+          button.dataset.file = record.file;
+          button.setAttribute("aria-label", record.fields["名前"] || record.file);
+          image.src = "images/" + record.file;
+          image.alt = "";
+          image.decoding = "async";
+          if (index === 0) image.fetchPriority = "high";
+          else image.loading = "lazy";
+          button.append(image);
+          if (record.fields["名前"]) {
+            const name = document.createElement("p");
+            name.className = "card-name";
+            appendHighlighted(name, record.fields["名前"], keywordSearch.value);
+            caption.append(name);
+          }
+          if (record.fields["分類"]) {
+            const category = document.createElement("p");
+            category.className = "card-category";
+            appendHighlighted(category, record.fields["分類"], keywordSearch.value);
+            caption.append(category);
+          }
+          figure.className = "group-slide";
+          figure.append(button, caption);
+          page.append(figure);
+          slides.push(figure);
+        });
+        let positionTargets = [];
+        let dots = [];
+        const isMobileLayout = () => window.matchMedia("(max-width:600px)").matches;
+        let mobileLayout = isMobileLayout();
+        const rebuildPosition = () => {
+          position.replaceChildren();
+          positionTargets = isMobileLayout() ? slides : pages;
+          dots = [];
+          const hasMultiplePages = positionTargets.length > 1;
+          previous.hidden = !hasMultiplePages;
+          next.hidden = !hasMultiplePages;
+          position.hidden = !hasMultiplePages;
+          shell.classList.toggle("group-no-navigation", !hasMultiplePages);
+          if (orderedRecords.length <= 1) return;
+          positionTargets.forEach((target, index) => {
+            const dot = document.createElement("button");
+            dot.className = "group-dot";
+            dot.type = "button";
+            dot.textContent = index === 0 ? "●" : "○";
+            dot.setAttribute("aria-current", String(index === 0));
+            dot.setAttribute("aria-label", (index + 1) + "枚目");
+            dot.addEventListener("click", () => rail.scrollTo({ left:target.offsetLeft - rail.offsetLeft, behavior:"smooth" }));
+            dots.push(dot);
+            position.append(dot);
+          });
+        };
+        const currentPositionIndex = () => positionTargets.reduce((best, target, index) => {
+          const bestDistance = Math.abs(positionTargets[best].offsetLeft - rail.offsetLeft - rail.scrollLeft);
+          const distance = Math.abs(target.offsetLeft - rail.offsetLeft - rail.scrollLeft);
+          return distance < bestDistance ? index : best;
+        }, 0);
+        const updatePosition = () => {
+          if (!dots.length) return;
+          const current = currentPositionIndex();
+          dots.forEach((dot, index) => {
+            const active = index === current;
+            dot.textContent = active ? "●" : "○";
+            dot.setAttribute("aria-current", String(active));
+          });
+        };
+        rebuildPosition();
+        rail.addEventListener("scroll", updatePosition, { passive:true });
+        window.addEventListener("resize", () => {
+          if (mobileLayout !== isMobileLayout()) {
+            mobileLayout = isMobileLayout();
+            rebuildPosition();
+            rail.scrollTo({ left:0 });
+          }
+          updatePosition();
+        });
+        if (orderedRecords.length > 1) {
+          previous.addEventListener("click", () => {
+            const current = currentPositionIndex();
+            const target = positionTargets[Math.max(0, current - 1)];
+            rail.scrollTo({ left:target.offsetLeft - rail.offsetLeft, behavior:"smooth" });
+          });
+          next.addEventListener("click", () => {
+            const current = currentPositionIndex();
+            const target = positionTargets[Math.min(positionTargets.length - 1, current + 1)];
+            rail.scrollTo({ left:target.offsetLeft - rail.offsetLeft, behavior:"smooth" });
+          });
+          shell.append(previous, rail, next);
+          item.append(shell, position);
+        } else {
+          shell.append(rail);
+          item.append(shell);
+        }
+        archive.append(item);
+      });
+    };
+    const updateResults = () => {
+      const query = normalizeSearch(keywordSearch.value.trim());
+      const filtered = records.filter((record) => {
+        if (selectedCategory && record.fields["分類"] !== selectedCategory) return false;
+        if (selectedPlace && selectedPlace !== recordPlace(record)) return false;
+        const recordTags = tagsIn(record);
+        if (![...selectedTags].every((tag) => recordTags.has(tag))) return false;
+        if (query && !searchableFields.some((field) => normalizeSearch(record.fields[field] || "").includes(query))) return false;
+        return true;
+      });
+      renderCards(filtered);
+      renderMap(filtered);
+      document.querySelector("#filter-count").textContent = filtered.length + " / " + records.length + "件";
+      const noResults = filtered.length === 0;
+      document.querySelector("#no-results-message").hidden = !noResults;
+      document.querySelector("#no-results-tags-wrap").hidden = !noResults;
+    };
+    const noResultsTags = document.querySelector("#no-results-tags");
+    [...placeOptions, ...availableTags].forEach((tag) => {
+      const item = document.createElement("span");
+      item.className = "no-result-tag";
+      item.textContent = tag;
+      noResultsTags.append(item);
+    });
+    renderFilterButtons();
+    renderChoice();
+    updateResults();
+    keywordSearch.addEventListener("input", updateResults);
+    const viewer = document.querySelector("#viewer");
+    const enlarged = viewer.querySelector("img");
+    const viewerDetails = viewer.querySelector("#viewer-details");
+    document.querySelector("#panel-map").addEventListener("click", openPhoto);
+    document.querySelector("#panel-grid").addEventListener("click", openPhoto);
+    document.querySelector("#panel-choose").addEventListener("click", openPhoto);
+    function openPhoto(event) {
+      const button = event.target.closest(".photo, .map-item");
+      if (!button) return;
+      const record = records.find((item) => item.file === button.dataset.file);
+      if (!record) return;
+      enlarged.src = "images/" + record.file;
+      enlarged.alt = record.fields["名前"] || "";
+      viewerDetails.replaceChildren();
+      Object.entries(record.fields).forEach(([label, value]) => {
+        const term = document.createElement("dt");
+        const detail = document.createElement("dd");
+        term.textContent = label;
+        appendHighlighted(detail, value, keywordSearch.value);
+        viewerDetails.append(term, detail);
+      });
+      viewer.showModal();
+    }
+    viewer.querySelector(".close").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
+    viewer.addEventListener("close", () => { enlarged.removeAttribute("src"); viewerDetails.replaceChildren(); });
   </script>
 </body>
 </html>
+
+
+
